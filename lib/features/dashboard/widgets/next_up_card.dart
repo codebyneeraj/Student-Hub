@@ -60,7 +60,7 @@ class _NextUpCardState extends State<NextUpCard>
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               child: child,
             ),
           ),
@@ -132,7 +132,7 @@ class _NextUpCardState extends State<NextUpCard>
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             // Progress bar
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

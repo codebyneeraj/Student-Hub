@@ -7,14 +7,12 @@ class GpaRingCard extends StatefulWidget {
   final double gpa;
   final double maxGpa;
   final String rank;
-  final String semester;
 
   const GpaRingCard({
     super.key,
     this.gpa = 8.5,
     this.maxGpa = 10.0,
     this.rank = 'Top 5% of class',
-    this.semester = 'Semester 5',
   });
 
   @override
@@ -61,31 +59,6 @@ class _GpaRingCardState extends State<GpaRingCard>
       ),
       child: Column(
         children: [
-          // Semester dropdown
-          Align(
-            alignment: Alignment.topRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.semester,
-                    style: AppTextStyles.labelLg(
-                        color: AppColors.onSurfaceVariant),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.expand_more_rounded,
-                      size: 16, color: AppColors.onSurfaceVariant),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
           // Ring
           SizedBox(
             width: 160,
