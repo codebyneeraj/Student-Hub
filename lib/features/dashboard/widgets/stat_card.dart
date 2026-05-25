@@ -25,7 +25,7 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BentoCard(
       backgroundColor: AppColors.surfaceContainerHigh,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -42,7 +42,7 @@ class StatCard extends StatelessWidget {
                 ),
                 child: Icon(icon, color: iconColor, size: 20),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(
                 label,
                 style: AppTextStyles.labelLg(
@@ -59,7 +59,7 @@ class StatCard extends StatelessWidget {
             ],
           ),
           if (footer != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             footer!,
           ],
         ],

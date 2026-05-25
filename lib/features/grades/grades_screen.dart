@@ -64,7 +64,40 @@ class GradesScreen extends StatelessWidget {
           children: [
             // GPA Ring
             const GpaRingCard(),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            // Semester Dropdown
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.8),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Semester 5',
+                      style: AppTextStyles.labelLg(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.expand_more_rounded,
+                      size: 16,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             // Section header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -22,13 +22,13 @@ class DashboardScreen extends StatelessWidget {
           children: [
             // Greeting
             _GreetingHeader(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             // Motivation card (full width)
             const MotivationCard(),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             // Next Up card (full width)
             const NextUpCard(),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             // Stats row (2-column)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

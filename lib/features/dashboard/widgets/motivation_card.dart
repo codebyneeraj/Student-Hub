@@ -11,18 +11,18 @@ class MotivationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BentoCard(
       backgroundColor: AppColors.surfaceContainerLow,
-      height: 220,
-      padding: const EdgeInsets.all(28),
+      height: 170,
+      padding: const EdgeInsets.all(20),
       child: Stack(
         children: [
           // Watermark quote icon
           Positioned(
-            top: -16,
-            left: -12,
+            top: -24,
+            left: -10,
             child: Text(
               '\u201c',
               style: GoogleFonts.playfairDisplay(
-                fontSize: 160,
+                fontSize: 130,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary.withValues(alpha: 0.06),
                 height: 1,
@@ -39,20 +39,20 @@ class MotivationCard extends StatelessWidget {
                   color: AppColors.onSurfaceVariant,
                 ).copyWith(letterSpacing: 1.2),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 8),
               Expanded(
                 child: Text(
                   '\u201cThe secret of getting ahead is getting started.\u201d',
                   style: GoogleFonts.playfairDisplay(
-                    fontSize: 24,
+                    fontSize: 22,
                     fontWeight: FontWeight.w700,
                     fontStyle: FontStyle.italic,
                     color: AppColors.onSurface,
-                    height: 1.3,
+                    height: 1.25,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Container(
