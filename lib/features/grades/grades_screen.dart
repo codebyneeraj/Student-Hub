@@ -117,7 +117,7 @@ class GradesScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: SubjectAccordion(
                   data: _subjects[i],
-                  initiallyExpanded: i == 0,
+                  initiallyExpanded: false,
                 ),
               );
             }),
