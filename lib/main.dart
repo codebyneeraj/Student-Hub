@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'app_shell.dart';
+import 'features/auth/login_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -36,7 +36,7 @@ class StudentHubApp extends StatelessWidget {
           child: child!,
         );
       },
-      home: const AppShell(),
+      home: const LoginScreen(),
     );
   }
 }
