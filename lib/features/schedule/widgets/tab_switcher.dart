@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 
 class TabSwitcher extends StatefulWidget {
   final List<String> tabs;
@@ -21,10 +21,11 @@ class _TabSwitcherState extends State<TabSwitcher> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerHigh,
+        color: c.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(999),
       ),
       child: LayoutBuilder(
@@ -43,7 +44,7 @@ class _TabSwitcherState extends State<TabSwitcher> {
                 width: tabWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: c.primary,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -66,8 +67,8 @@ class _TabSwitcherState extends State<TabSwitcher> {
                             duration: const Duration(milliseconds: 200),
                             style: AppTextStyles.labelLg(
                               color: isActive
-                                  ? AppColors.onPrimary
-                                  : AppColors.onSurfaceVariant,
+                                  ? c.onPrimary
+                                  : c.onSurfaceVariant,
                             ),
                             child: Text(widget.tabs[i]),
                           ),

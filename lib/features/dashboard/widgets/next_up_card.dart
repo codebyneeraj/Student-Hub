@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 
 class NextUpCard extends StatefulWidget {
   const NextUpCard({super.key});
@@ -32,6 +32,12 @@ class _NextUpCardState extends State<NextUpCard>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    // A secondary gradient stop that works in both themes
+    final gradientEnd = context.isDark
+        ? const Color(0xFF5A42B0)
+        : const Color(0xFF755EE0);
+
     return MouseRegion(
       onEnter: (_) => _glowCtrl.forward(),
       onExit: (_) => _glowCtrl.reverse(),
@@ -41,10 +47,10 @@ class _NextUpCardState extends State<NextUpCard>
           offset: Offset(0, -4 * _glowAnim.value),
           child: Container(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 colors: [
-                  AppColors.primaryContainer,
-                  Color(0xFF755EE0), // Modern top-right glow matching the electric violet theme
+                  c.primaryContainer,
+                  gradientEnd,
                 ],
                 begin: Alignment.bottomLeft,
                 end: Alignment.topRight,
@@ -52,7 +58,7 @@ class _NextUpCardState extends State<NextUpCard>
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primaryContainer.withValues(alpha: 
+                  color: c.primaryContainer.withValues(alpha: 
                       0.25 + 0.2 * _glowAnim.value),
                   blurRadius: 30 + 10 * _glowAnim.value,
                   offset: const Offset(0, 8),
@@ -80,14 +86,14 @@ class _NextUpCardState extends State<NextUpCard>
                       Text(
                         'NEXT UP',
                         style: AppTextStyles.labelLg(
-                          color: AppColors.onPrimaryContainer.withValues(alpha: 0.8),
+                          color: c.onPrimaryContainer.withValues(alpha: 0.8),
                         ).copyWith(letterSpacing: 1.2),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Data Structures',
                         style: AppTextStyles.display(
-                          color: AppColors.onPrimaryContainer,
+                          color: c.onPrimaryContainer,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -95,7 +101,7 @@ class _NextUpCardState extends State<NextUpCard>
                         children: [
                           Icon(
                             Icons.schedule_rounded,
-                            color: AppColors.onPrimaryContainer.withValues(alpha: 0.9),
+                            color: c.onPrimaryContainer.withValues(alpha: 0.9),
                             size: 16,
                           ),
                           const SizedBox(width: 6),
@@ -103,7 +109,7 @@ class _NextUpCardState extends State<NextUpCard>
                             '10:00 AM \u2022 Room 214',
                             style: AppTextStyles.bodyMd(
                               color:
-                                  AppColors.onPrimaryContainer.withValues(alpha: 0.9),
+                                  c.onPrimaryContainer.withValues(alpha: 0.9),
                             ),
                           ),
                         ],
@@ -126,7 +132,7 @@ class _NextUpCardState extends State<NextUpCard>
                   child: Text(
                     'IN 45M',
                     style: AppTextStyles.labelLg(
-                      color: AppColors.onPrimaryContainer,
+                      color: c.onPrimaryContainer,
                     ).copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -140,13 +146,13 @@ class _NextUpCardState extends State<NextUpCard>
                 Text(
                   'Preparation Progress',
                   style: AppTextStyles.labelLg(
-                    color: AppColors.onPrimaryContainer,
+                    color: c.onPrimaryContainer,
                   ),
                 ),
                 Text(
                   '85%',
                   style: AppTextStyles.labelLg(
-                    color: AppColors.onPrimaryContainer,
+                    color: c.onPrimaryContainer,
                   ),
                 ),
               ],

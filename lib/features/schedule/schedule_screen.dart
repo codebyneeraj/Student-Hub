@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/top_app_bar.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/theme_extensions.dart';
 import 'widgets/date_strip.dart';
 import 'widgets/tab_switcher.dart';
 import 'widgets/timeline_item.dart';
@@ -71,10 +71,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final events = _activeTab == 0 ? _dailyEvents : _examEvents;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.surface,
       appBar: const StudentHubAppBar(title: 'StudentHub'),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +103,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   bottom: 0,
                   child: Container(
                     width: 1,
-                    color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                    color: c.outlineVariant.withValues(alpha: 0.3),
                   ),
                 ),
                 ListView.builder(

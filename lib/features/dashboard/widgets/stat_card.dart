@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 import '../../../core/widgets/bento_card.dart';
 
 class StatCard extends StatelessWidget {
@@ -23,8 +23,9 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return BentoCard(
-      backgroundColor: AppColors.surfaceContainerHigh,
+      backgroundColor: c.surfaceContainerHigh,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,14 +47,14 @@ class StatCard extends StatelessWidget {
               Text(
                 label,
                 style: AppTextStyles.labelLg(
-                  color: AppColors.onSurfaceVariant,
+                  color: c.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
                 style: AppTextStyles.headlineLg(
-                  color: AppColors.onSurface,
+                  color: c.onSurface,
                 ),
               ),
             ],

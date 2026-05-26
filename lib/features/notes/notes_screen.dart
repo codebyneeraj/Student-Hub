@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../../core/widgets/top_app_bar.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/app_text_styles.dart';
+import '../../theme/theme_extensions.dart';
 import 'widgets/note_card.dart';
 import 'widgets/search_bar_widget.dart';
 
 class _NoteData {
   final String tag;
-  final Color tagBg;
-  final Color tagText;
+  final _TagStyle tagStyle;
   final String timestamp;
   final String title;
   final String preview;
@@ -18,8 +17,7 @@ class _NoteData {
 
   const _NoteData({
     required this.tag,
-    required this.tagBg,
-    required this.tagText,
+    required this.tagStyle,
     required this.timestamp,
     required this.title,
     required this.preview,
@@ -28,23 +26,25 @@ class _NoteData {
   });
 }
 
+enum _TagStyle { primary, secondary, tertiary }
+
 class _FolderData {
   final String name;
   final String code;
   final IconData icon;
-  final Color color;
-  final Color bgTint;
+  final _FolderColorStyle colorStyle;
   final List<_NoteData> notes;
 
   const _FolderData({
     required this.name,
     required this.code,
     required this.icon,
-    required this.color,
-    required this.bgTint,
+    required this.colorStyle,
     required this.notes,
   });
 }
+
+enum _FolderColorStyle { primary, secondary, tertiary, surfaceTint, primaryContainer }
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -56,18 +56,16 @@ class NotesScreen extends StatefulWidget {
 class _NotesScreenState extends State<NotesScreen> {
   _FolderData? _selectedFolder;
 
-  static final List<_FolderData> _folders = [
+  static const List<_FolderData> _folders = [
     _FolderData(
       name: 'Algorithm Design',
       code: 'CS301 \u2022 Dr. Aris',
       icon: Icons.terminal_rounded,
-      color: AppColors.primary,
-      bgTint: AppColors.primary.withValues(alpha: 0.1),
-      notes: const [
+      colorStyle: _FolderColorStyle.primary,
+      notes: [
         _NoteData(
           tag: '#AI',
-          tagBg: AppColors.primaryFixed,
-          tagText: AppColors.onPrimaryFixedVariant,
+          tagStyle: _TagStyle.primary,
           timestamp: '2h ago',
           title: 'Neural Networks Intro',
           preview:
@@ -76,8 +74,7 @@ class _NotesScreenState extends State<NotesScreen> {
         ),
         _NoteData(
           tag: '#DESIGN',
-          tagBg: AppColors.primaryFixed,
-          tagText: AppColors.onPrimaryFixedVariant,
+          tagStyle: _TagStyle.primary,
           timestamp: '1 week ago',
           title: 'Bento Grid Layouts',
           preview:
@@ -89,13 +86,11 @@ class _NotesScreenState extends State<NotesScreen> {
       name: 'Operating Systems',
       code: 'CS304 \u2022 Prof. Miller',
       icon: Icons.settings_ethernet_rounded,
-      color: AppColors.secondary,
-      bgTint: AppColors.secondary.withValues(alpha: 0.1),
-      notes: const [
+      colorStyle: _FolderColorStyle.secondary,
+      notes: [
         _NoteData(
           tag: '#PYTHON',
-          tagBg: AppColors.secondaryContainer,
-          tagText: AppColors.onSecondaryContainer,
+          tagStyle: _TagStyle.secondary,
           timestamp: 'Yesterday',
           title: 'List Comprehensions',
           preview:
@@ -107,13 +102,11 @@ class _NotesScreenState extends State<NotesScreen> {
       name: 'Database Systems',
       code: 'CS302 \u2022 Dr. Watson',
       icon: Icons.storage_rounded,
-      color: AppColors.tertiary,
-      bgTint: AppColors.tertiary.withValues(alpha: 0.1),
-      notes: const [
+      colorStyle: _FolderColorStyle.tertiary,
+      notes: [
         _NoteData(
           tag: '#WEBDEV',
-          tagBg: AppColors.secondaryContainer,
-          tagText: AppColors.onSecondaryContainer,
+          tagStyle: _TagStyle.secondary,
           timestamp: 'Oct 22',
           title: 'Tailwind Best Practices',
           preview:
@@ -125,17 +118,15 @@ class _NotesScreenState extends State<NotesScreen> {
       name: 'Physics & Optics',
       code: 'PH101 \u2022 Dr. Keller',
       icon: Icons.science_rounded,
-      color: AppColors.surfaceTint,
-      bgTint: AppColors.surfaceTint.withValues(alpha: 0.1),
-      notes: const [
+      colorStyle: _FolderColorStyle.surfaceTint,
+      notes: [
         _NoteData(
           tag: '#PHYSICS',
-          tagBg: AppColors.primaryFixed,
-          tagText: AppColors.onPrimaryFixedVariant,
+          tagStyle: _TagStyle.primary,
           timestamp: 'Oct 24',
           title: 'Quantum Mechanics',
           preview:
-              "Review of Schrödinger's equation and particle-wave duality principles.",
+              "Review of Schrodinger's equation and particle-wave duality principles.",
           imageUrl:
               'https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?w=600&q=80',
         ),
@@ -145,13 +136,11 @@ class _NotesScreenState extends State<NotesScreen> {
       name: 'Discrete Math',
       code: 'MA201 \u2022 Prof. Ray',
       icon: Icons.calculate_rounded,
-      color: AppColors.primaryContainer,
-      bgTint: AppColors.primaryContainer.withValues(alpha: 0.1),
-      notes: const [
+      colorStyle: _FolderColorStyle.primaryContainer,
+      notes: [
         _NoteData(
           tag: '#MATH',
-          tagBg: AppColors.tertiaryFixed,
-          tagText: AppColors.onTertiaryFixedVariant,
+          tagStyle: _TagStyle.tertiary,
           timestamp: '3 days ago',
           title: 'Linear Algebra Finals',
           preview:
@@ -161,10 +150,39 @@ class _NotesScreenState extends State<NotesScreen> {
     ),
   ];
 
+  Color _resolveColor(_FolderColorStyle style, ColorScheme c) {
+    switch (style) {
+      case _FolderColorStyle.primary:
+        return c.primary;
+      case _FolderColorStyle.secondary:
+        return c.secondary;
+      case _FolderColorStyle.tertiary:
+        return c.tertiary;
+      case _FolderColorStyle.surfaceTint:
+        return c.surfaceTint;
+      case _FolderColorStyle.primaryContainer:
+        return c.primaryContainer;
+    }
+  }
+
+  (Color bg, Color text) _resolveTagColors(_TagStyle style, BuildContext ctx) {
+    final c = ctx.colors;
+    final extra = ctx.extraColors;
+    switch (style) {
+      case _TagStyle.primary:
+        return (extra.primaryFixed, extra.onPrimaryFixedVariant);
+      case _TagStyle.secondary:
+        return (c.secondaryContainer, c.onSecondaryContainer);
+      case _TagStyle.tertiary:
+        return (extra.tertiaryFixed, extra.onTertiaryFixedVariant);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.surface,
       appBar: const StudentHubAppBar(title: 'StudentHub'),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
@@ -186,6 +204,7 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Widget _buildFolderView() {
+    final c = context.colors;
     return CustomScrollView(
       key: const ValueKey('folders_view'),
       slivers: [
@@ -199,7 +218,7 @@ class _NotesScreenState extends State<NotesScreen> {
                 const SizedBox(height: 20),
                 Text(
                   'Subject Folders',
-                  style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+                  style: AppTextStyles.headlineMd(color: c.onSurface),
                 ),
                 const SizedBox(height: 14),
               ],
@@ -218,8 +237,11 @@ class _NotesScreenState extends State<NotesScreen> {
             delegate: SliverChildBuilderDelegate(
               (context, i) {
                 final folder = _folders[i];
+                final color = _resolveColor(folder.colorStyle, c);
                 return _FolderCard(
                   folder: folder,
+                  color: color,
+                  bgTint: color.withValues(alpha: 0.1),
                   onTap: () {
                     setState(() {
                       _selectedFolder = folder;
@@ -236,7 +258,11 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Widget _buildNoteView() {
+    final c = context.colors;
     final folder = _selectedFolder!;
+    final color = _resolveColor(folder.colorStyle, c);
+    final bgTint = color.withValues(alpha: 0.1);
+
     return CustomScrollView(
       key: ValueKey('notes_view_${folder.name}'),
       slivers: [
@@ -257,23 +283,22 @@ class _NotesScreenState extends State<NotesScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
+                            color: c.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
-                              color: AppColors.outlineVariant.withValues(
-                                  alpha: 0.5),
+                              color: c.outlineVariant.withValues(alpha: 0.5),
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.arrow_back_rounded,
-                                  size: 16, color: AppColors.primary),
+                              Icon(Icons.arrow_back_rounded,
+                                  size: 16, color: c.primary),
                               const SizedBox(width: 6),
                               Text(
                                 'Folders',
                                 style: AppTextStyles.labelLg(
-                                    color: AppColors.primary),
+                                    color: c.primary),
                               ),
                             ],
                           ),
@@ -290,12 +315,12 @@ class _NotesScreenState extends State<NotesScreen> {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: folder.bgTint,
+                        color: bgTint,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
                         folder.icon,
-                        color: folder.color,
+                        color: color,
                         size: 24,
                       ),
                     ),
@@ -307,12 +332,12 @@ class _NotesScreenState extends State<NotesScreen> {
                           Text(
                             folder.name,
                             style: AppTextStyles.headlineLg(
-                                color: AppColors.onSurface),
+                                color: c.onSurface),
                           ),
                           Text(
                             folder.code,
                             style: AppTextStyles.bodyMd(
-                                color: AppColors.onSurfaceVariant),
+                                color: c.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -322,7 +347,7 @@ class _NotesScreenState extends State<NotesScreen> {
                 const SizedBox(height: 24),
                 Text(
                   'Saved Notes',
-                  style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+                  style: AppTextStyles.headlineMd(color: c.onSurface),
                 ),
                 const SizedBox(height: 14),
               ],
@@ -346,10 +371,11 @@ class _NotesScreenState extends State<NotesScreen> {
               childCount: folder.notes.length,
               itemBuilder: (context, i) {
                 final n = folder.notes[i];
+                final (tagBg, tagText) = _resolveTagColors(n.tagStyle, context);
                 return NoteCard(
                   tag: n.tag,
-                  tagBg: n.tagBg,
-                  tagText: n.tagText,
+                  tagBg: tagBg,
+                  tagText: tagText,
                   timestamp: n.timestamp,
                   title: n.title,
                   preview: n.preview,
@@ -366,10 +392,14 @@ class _NotesScreenState extends State<NotesScreen> {
 
 class _FolderCard extends StatefulWidget {
   final _FolderData folder;
+  final Color color;
+  final Color bgTint;
   final VoidCallback onTap;
 
   const _FolderCard({
     required this.folder,
+    required this.color,
+    required this.bgTint,
     required this.onTap,
   });
 
@@ -400,6 +430,7 @@ class _FolderCardState extends State<_FolderCard>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return MouseRegion(
       onEnter: (_) => _ctrl.forward(),
       onExit: (_) => _ctrl.reverse(),
@@ -416,10 +447,10 @@ class _FolderCardState extends State<_FolderCard>
               child: Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLowest,
+                  color: c.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withValues(
+                    color: c.outlineVariant.withValues(
                         alpha: 0.35 + 0.15 * _liftAnim.value),
                   ),
                   boxShadow: [
@@ -442,12 +473,12 @@ class _FolderCardState extends State<_FolderCard>
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: widget.folder.bgTint,
+                            color: widget.bgTint,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Icon(
                             widget.folder.icon,
-                            color: widget.folder.color,
+                            color: widget.color,
                             size: 22,
                           ),
                         ),
@@ -455,13 +486,13 @@ class _FolderCardState extends State<_FolderCard>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainer,
+                            color: c.surfaceContainer,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             '${widget.folder.notes.length}',
                             style: AppTextStyles.labelLg(
-                                    color: AppColors.onSurfaceVariant)
+                                    color: c.onSurfaceVariant)
                                 .copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -473,7 +504,7 @@ class _FolderCardState extends State<_FolderCard>
                       widget.folder.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodyLg(color: AppColors.onSurface)
+                      style: AppTextStyles.bodyLg(color: c.onSurface)
                           .copyWith(fontWeight: FontWeight.w700, height: 1.2),
                     ),
                     const SizedBox(height: 4),
@@ -481,7 +512,7 @@ class _FolderCardState extends State<_FolderCard>
                     Text(
                       widget.folder.code.split('\u2022')[0].trim(),
                       style: AppTextStyles.labelLg(
-                          color: AppColors.onSurfaceVariant),
+                          color: c.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -493,4 +524,3 @@ class _FolderCardState extends State<_FolderCard>
     );
   }
 }
-

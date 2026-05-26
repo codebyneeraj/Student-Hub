@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/app_text_styles.dart';
+import '../../theme/theme_extensions.dart';
 
 class StudentHubBottomNavBar extends StatelessWidget {
   final int selectedIndex;
@@ -21,13 +21,14 @@ class StudentHubBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainer.withValues(alpha: 0.97),
+        color: c.surfaceContainer.withValues(alpha: 0.97),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        border: const Border(
+        border: Border(
           top: BorderSide(
-            color: AppColors.outlineVariant,
+            color: c.outlineVariant,
             width: 1,
           ),
         ),
@@ -109,6 +110,7 @@ class _NavItemWidgetState extends State<_NavItemWidget>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return GestureDetector(
       onTapDown: (_) => _ctrl.reverse(),
       onTapUp: (_) {
@@ -124,7 +126,7 @@ class _NavItemWidgetState extends State<_NavItemWidget>
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
             color: widget.isActive
-                ? AppColors.primaryContainer
+                ? c.primaryContainer
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
           ),
@@ -134,8 +136,8 @@ class _NavItemWidgetState extends State<_NavItemWidget>
               Icon(
                 widget.isActive ? widget.item.activeIcon : widget.item.icon,
                 color: widget.isActive
-                    ? AppColors.onPrimaryContainer
-                    : AppColors.onSurfaceVariant,
+                    ? c.onPrimaryContainer
+                    : c.onSurfaceVariant,
                 size: 22,
               ),
               const SizedBox(height: 2),
@@ -143,8 +145,8 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                 widget.item.label,
                 style: AppTextStyles.labelLg(
                   color: widget.isActive
-                      ? AppColors.onPrimaryContainer
-                      : AppColors.onSurfaceVariant,
+                      ? c.onPrimaryContainer
+                      : c.onSurfaceVariant,
                 ),
               ),
             ],

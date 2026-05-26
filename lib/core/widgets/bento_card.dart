@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/theme_extensions.dart';
 
 class BentoCard extends StatefulWidget {
   final Widget child;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final EdgeInsetsGeometry? padding;
   final double borderRadius;
   final List<BoxShadow>? customShadow;
@@ -14,7 +14,7 @@ class BentoCard extends StatefulWidget {
   const BentoCard({
     super.key,
     required this.child,
-    this.backgroundColor = AppColors.surfaceContainerLow,
+    this.backgroundColor,
     this.padding = const EdgeInsets.all(24),
     this.borderRadius = 24,
     this.customShadow,
@@ -52,6 +52,7 @@ class _BentoCardState extends State<BentoCard>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final bool tappable = widget.onTap != null;
     return MouseRegion(
       cursor: tappable ? SystemMouseCursors.click : MouseCursor.defer,
@@ -70,11 +71,11 @@ class _BentoCardState extends State<BentoCard>
               child: Container(
                 height: widget.height,
                 decoration: BoxDecoration(
-                  color: widget.backgroundColor,
+                  color: widget.backgroundColor ?? c.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(widget.borderRadius),
                   border: widget.border ??
                       Border.all(
-                        color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                        color: c.outlineVariant.withValues(alpha: 0.3),
                         width: 1,
                       ),
                   boxShadow: widget.customShadow ??

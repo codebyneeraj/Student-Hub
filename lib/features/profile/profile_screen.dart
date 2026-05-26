@@ -1,34 +1,35 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/app_text_styles.dart';
+import '../../theme/theme_extensions.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.surface,
       appBar: AppBar(
         titleSpacing: 0,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.surface,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
+          icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'StudentHub',
-          style: AppTextStyles.headlineLgMobile(color: AppColors.primary),
+          style: AppTextStyles.headlineLgMobile(color: colors.primary),
         ),
         centerTitle: true,
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 16),
             child: Icon(
               Icons.account_circle_outlined,
-              color: AppColors.primary,
+              color: colors.primary,
               size: 26,
             ),
           ),
@@ -49,15 +50,15 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.school_outlined, color: AppColors.primary, size: 22),
+                      Icon(Icons.school_outlined, color: colors.primary, size: 22),
                       const SizedBox(width: 10),
-                      Text('Academic Info', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                      Text('Academic Info', style: AppTextStyles.headlineMd(color: colors.onSurface)),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text('MAJOR', style: AppTextStyles.labelLg(color: AppColors.onSurfaceVariant)),
+                  Text('MAJOR', style: AppTextStyles.labelLg(color: colors.onSurfaceVariant)),
                   const SizedBox(height: 4),
-                  Text('Computer Science', style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(fontWeight: FontWeight.w700)),
+                  Text('Computer Science', style: AppTextStyles.bodyLg(color: colors.onSurface).copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 14),
                   Row(
                     children: [
@@ -65,9 +66,9 @@ class ProfileScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('YEAR', style: AppTextStyles.labelLg(color: AppColors.onSurfaceVariant)),
+                            Text('YEAR', style: AppTextStyles.labelLg(color: colors.onSurfaceVariant)),
                             const SizedBox(height: 4),
-                            Text('3rd Year', style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(fontWeight: FontWeight.w700)),
+                            Text('3rd Year', style: AppTextStyles.bodyLg(color: colors.onSurface).copyWith(fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),
@@ -75,9 +76,9 @@ class ProfileScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('SEMESTER', style: AppTextStyles.labelLg(color: AppColors.onSurfaceVariant)),
+                            Text('SEMESTER', style: AppTextStyles.labelLg(color: colors.onSurfaceVariant)),
                             const SizedBox(height: 4),
-                            Text('5th', style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(fontWeight: FontWeight.w700)),
+                            Text('5th', style: AppTextStyles.bodyLg(color: colors.onSurface).copyWith(fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),
@@ -97,9 +98,9 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.badge_outlined, color: AppColors.primary, size: 22),
+                      Icon(Icons.badge_outlined, color: colors.primary, size: 22),
                       const SizedBox(width: 10),
-                      Text('Personal Details', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                      Text('Personal Details', style: AppTextStyles.headlineMd(color: colors.onSurface)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -113,11 +114,11 @@ class ProfileScreen extends StatelessWidget {
             // Logout Button
             OutlinedButton.icon(
               onPressed: () {},
-              icon: const Icon(Icons.logout_rounded, color: AppColors.error),
-              label: Text('Logout', style: AppTextStyles.headlineMd(color: AppColors.error)),
+              icon: Icon(Icons.logout_rounded, color: colors.error),
+              label: Text('Logout', style: AppTextStyles.headlineMd(color: colors.error)),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                side: const BorderSide(color: AppColors.error, width: 1.5),
+                side: BorderSide(color: colors.error, width: 1.5),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
               ),
             ),
@@ -131,6 +132,7 @@ class ProfileScreen extends StatelessWidget {
 class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return _SectionCard(
       child: Column(
         children: [
@@ -143,10 +145,10 @@ class _ProfileCard extends StatelessWidget {
                 height: 96,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primary, width: 2.5),
-                  color: AppColors.surfaceContainerHighest,
+                  border: Border.all(color: colors.primary, width: 2.5),
+                  color: colors.surfaceContainerHighest,
                 ),
-                child: const Icon(Icons.person_rounded, size: 60, color: AppColors.onSurfaceVariant),
+                child: Icon(Icons.person_rounded, size: 60, color: colors.onSurfaceVariant),
               ),
               Positioned(
                 bottom: 0,
@@ -156,8 +158,8 @@ class _ProfileCard extends StatelessWidget {
                   height: 32,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.primary,
-                    border: Border.all(color: AppColors.background, width: 2),
+                    color: colors.primary,
+                    border: Border.all(color: colors.surface, width: 2),
                   ),
                   child: const Icon(Icons.camera_alt_rounded, size: 16, color: Colors.white),
                 ),
@@ -165,22 +167,22 @@ class _ProfileCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Text('Neeraj', style: AppTextStyles.headlineMd(color: AppColors.onSurface).copyWith(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text('Neeraj', style: AppTextStyles.headlineMd(color: colors.onSurface).copyWith(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text('Roll no: XXXX', style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+          Text('Roll no: XXXX', style: AppTextStyles.bodyMd(color: colors.onSurfaceVariant)),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {},
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                 elevation: 0,
               ),
-              child: Text('Edit Profile', style: AppTextStyles.bodyLg(color: Colors.white).copyWith(fontWeight: FontWeight.w600)),
+              child: Text('Edit Profile', style: AppTextStyles.bodyLg(color: colors.onPrimary).copyWith(fontWeight: FontWeight.w600)),
             ),
           ),
         ],
@@ -192,24 +194,25 @@ class _ProfileCard extends StatelessWidget {
 class _GpaProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
+        color: colors.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15), width: 1),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.15), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.show_chart_rounded, color: AppColors.primary, size: 22),
+              Icon(Icons.show_chart_rounded, color: colors.primary, size: 22),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('GPA Progress', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                child: Text('GPA Progress', style: AppTextStyles.headlineMd(color: colors.onSurface)),
               ),
-              Text('3.92', style: AppTextStyles.display(color: AppColors.primary).copyWith(fontSize: 28)),
+              Text('3.92', style: AppTextStyles.display(color: colors.primary).copyWith(fontSize: 28)),
             ],
           ),
           const SizedBox(height: 14),
@@ -218,12 +221,12 @@ class _GpaProgressCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: 3.92 / 4.0,
               minHeight: 8,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.18),
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+              backgroundColor: colors.primary.withValues(alpha: 0.18),
+              valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
             ),
           ),
           const SizedBox(height: 8),
-          Text('Top 5% of Department', style: AppTextStyles.labelLg(color: AppColors.primary)),
+          Text('Top 5% of Department', style: AppTextStyles.labelLg(color: colors.primary)),
         ],
       ),
     );
@@ -239,23 +242,24 @@ class _ContactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Row(
       children: [
         Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainer,
+            color: colors.surfaceContainer,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: AppColors.onSurfaceVariant, size: 20),
+          child: Icon(icon, color: colors.onSurfaceVariant, size: 20),
         ),
         const SizedBox(width: 14),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: AppTextStyles.labelLg(color: AppColors.onSurfaceVariant)),
-            Text(value, style: AppTextStyles.bodyMd(color: AppColors.onSurface).copyWith(fontWeight: FontWeight.w500)),
+            Text(label, style: AppTextStyles.labelLg(color: colors.onSurfaceVariant)),
+            Text(value, style: AppTextStyles.bodyMd(color: colors.onSurface).copyWith(fontWeight: FontWeight.w500)),
           ],
         ),
       ],
@@ -269,13 +273,14 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.3), width: 1),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3), width: 1),
       ),
       child: child,
     );
