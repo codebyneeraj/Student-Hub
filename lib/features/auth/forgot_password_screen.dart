@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/theme_extensions.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -20,8 +19,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -38,10 +38,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               // Title
               Text(
                 'Reset Password',
-                style: GoogleFonts.inter(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.onSurface,
+                  color: c.onSurface,
                 ),
               ),
 
@@ -51,11 +51,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               Text(
                 "Enter your email address and we'll send you\ninstructions to reset your password.",
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                   height: 1.55,
-                  color: AppColors.onSurfaceVariant,
+                  color: c.onSurfaceVariant,
                 ),
               ),
 
@@ -81,34 +81,37 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _buildIconBadge() {
+    final c = context.colors;
+    final extra = context.extraColors;
     return Container(
       width: 72,
       height: 72,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.primaryFixed,
+        color: extra.primaryFixed,
       ),
-      child: const Icon(
+      child: Icon(
         Icons.school_rounded,
         size: 32,
-        color: AppColors.primary,
+        color: c.primary,
       ),
     );
   }
 
   Widget _buildEmailField() {
+    final c = context.colors;
     return Container(
       height: 54,
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: c.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.7),
+          color: c.outlineVariant.withValues(alpha: 0.7),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
+            color: c.primary.withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 3),
           ),
@@ -117,24 +120,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: TextField(
         controller: _emailController,
         keyboardType: TextInputType.emailAddress,
-        style: GoogleFonts.inter(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: AppColors.onSurface,
+          color: c.onSurface,
         ),
         decoration: InputDecoration(
           hintText: 'Email Address',
-          hintStyle: GoogleFonts.inter(
+          hintStyle: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: AppColors.onSurfaceVariant.withValues(alpha: 0.65),
+            color: c.onSurfaceVariant.withValues(alpha: 0.65),
           ),
-          prefixIcon: const Padding(
-            padding: EdgeInsets.only(left: 16, right: 10),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 16, right: 10),
             child: Icon(
               Icons.mail_outline_rounded,
               size: 20,
-              color: AppColors.onSurfaceVariant,
+              color: c.onSurfaceVariant,
             ),
           ),
           prefixIconConstraints: const BoxConstraints(
@@ -146,8 +149,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(
-              color: AppColors.primary,
+            borderSide: BorderSide(
+              color: c.primary,
               width: 1.5,
             ),
           ),
@@ -158,22 +161,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _buildSendButton() {
+    final c = context.colors;
     return Container(
       width: double.infinity,
       height: 52,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [
-            AppColors.primaryContainer,
-            AppColors.primary,
+            c.primaryContainer,
+            c.primary,
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.35),
+            color: c.primary.withValues(alpha: 0.35),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -192,10 +196,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
         child: Text(
           'Send Reset Link',
-          style: GoogleFonts.inter(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: AppColors.onPrimary,
+            color: c.onPrimary,
           ),
         ),
       ),
@@ -203,23 +207,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _buildBackToLogin(BuildContext context) {
+    final c = context.colors;
     return GestureDetector(
       onTap: () => Navigator.pop(context),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.chevron_left_rounded,
             size: 18,
-            color: AppColors.primary,
+            color: c.primary,
           ),
           const SizedBox(width: 2),
           Text(
             'Back to Login',
-            style: GoogleFonts.inter(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: c.primary,
             ),
           ),
         ],

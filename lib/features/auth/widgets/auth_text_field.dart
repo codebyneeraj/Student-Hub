@@ -1,39 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../../theme/app_theme.dart';
+import '../../../theme/theme_extensions.dart';
 
 /// A styled text field used across the auth forms.
 ///
-/// Supports leading icons, trailing actions (like "Forgot Password?" links),
-/// password obscuring, and customisable keyboard types.
+/// Supports leading icons, trailing actions (like "Forgot?" link),
+/// obscuring text for password fields, and validation-ready styling.
 class AuthTextField extends StatelessWidget {
-  final TextEditingController controller;
   final String label;
   final String hintText;
   final IconData prefixIcon;
+  final TextEditingController controller;
   final bool obscureText;
   final TextInputType keyboardType;
   final TextCapitalization textCapitalization;
-  final Widget? suffixIcon;
   final String? trailingLabel;
   final VoidCallback? onTrailingTap;
+  final Widget? suffixIcon;
 
   const AuthTextField({
     super.key,
-    required this.controller,
     required this.label,
     required this.hintText,
     required this.prefixIcon,
+    required this.controller,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
     this.textCapitalization = TextCapitalization.none,
-    this.suffixIcon,
     this.trailingLabel,
     this.onTrailingTap,
+    this.suffixIcon,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -43,11 +43,11 @@ class AuthTextField extends StatelessWidget {
           children: [
             Text(
               label,
-              style: GoogleFonts.inter(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4,
-                color: AppColors.onSurface,
+                color: c.onSurface,
               ),
             ),
             if (trailingLabel != null)
@@ -55,10 +55,10 @@ class AuthTextField extends StatelessWidget {
                 onTap: onTrailingTap,
                 child: Text(
                   trailingLabel!,
-                  style: GoogleFonts.inter(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: c.primary,
                   ),
                 ),
               ),
@@ -72,24 +72,24 @@ class AuthTextField extends StatelessWidget {
           obscureText: obscureText,
           keyboardType: keyboardType,
           textCapitalization: textCapitalization,
-          style: GoogleFonts.inter(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w400,
-            color: AppColors.onSurface,
+            color: c.onSurface,
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: GoogleFonts.inter(
+            hintStyle: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: AppColors.onSurfaceVariant.withValues(alpha: 0.6),
+              color: c.onSurfaceVariant.withValues(alpha: 0.6),
             ),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 14, right: 10),
               child: Icon(
                 prefixIcon,
                 size: 20,
-                color: AppColors.onSurfaceVariant,
+                color: c.onSurfaceVariant,
               ),
             ),
             prefixIconConstraints: const BoxConstraints(
@@ -97,24 +97,31 @@ class AuthTextField extends StatelessWidget {
               minHeight: 44,
             ),
             suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: AppColors.surfaceContainerLow,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(
-                color: AppColors.outlineVariant.withValues(alpha: 0.7),
+                color: c.outlineVariant.withValues(alpha: 0.7),
+                width: 1,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: c.outlineVariant.withValues(alpha: 0.7),
                 width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: c.primary,
                 width: 1.5,
               ),
             ),
+            filled: true,
+            fillColor: c.surfaceContainerLowest,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           ),
         ),
       ],

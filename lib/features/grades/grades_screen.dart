@@ -1,61 +1,20 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/top_app_bar.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/app_text_styles.dart';
+import '../../theme/theme_extensions.dart';
 import 'widgets/gpa_ring_card.dart';
 import 'widgets/subject_accordion.dart';
 
 class GradesScreen extends StatelessWidget {
   const GradesScreen({super.key});
 
-  static final _subjects = [
-    SubjectData(
-      icon: Icons.terminal_rounded,
-      iconColor: AppColors.primary,
-      iconBg: AppColors.primary.withValues(alpha: 0.1),
-      name: 'Algorithm Design',
-      code: 'CS301 \u2022 Dr. Aris',
-      totalScore: 85,
-      maxTotal: 100,
-      breakdown: [
-        SubjectScore(label: 'Sessional Exams', score: 25, maxScore: 30),
-        SubjectScore(label: 'Practical & Lab', score: 18, maxScore: 20),
-        SubjectScore(label: 'Final Examination', score: 42, maxScore: 50),
-      ],
-    ),
-    SubjectData(
-      icon: Icons.settings_ethernet_rounded,
-      iconColor: AppColors.secondary,
-      iconBg: AppColors.secondary.withValues(alpha: 0.1),
-      name: 'Operating Systems',
-      code: 'CS304 \u2022 Prof. Miller',
-      totalScore: 92,
-      maxTotal: 100,
-      breakdown: [
-        SubjectScore(label: 'Sessional Exams', score: 28, maxScore: 30),
-        SubjectScore(label: 'Practical & Lab', score: 19, maxScore: 20),
-        SubjectScore(label: 'Final Examination', score: 45, maxScore: 50),
-      ],
-    ),
-    SubjectData(
-      icon: Icons.storage_rounded,
-      iconColor: AppColors.tertiary,
-      iconBg: AppColors.tertiary.withValues(alpha: 0.1),
-      name: 'Database Systems',
-      code: 'CS302 \u2022 Dr. Watson',
-      totalScore: 78,
-      maxTotal: 100,
-      breakdown: [
-        SubjectScore(
-            label: 'Final breakdown not yet published.', score: 0, maxScore: 1),
-      ],
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final subjects = _buildSubjects(c);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.surface,
       appBar: const StudentHubAppBar(title: 'StudentHub'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -71,10 +30,10 @@ class GradesScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLowest,
+                  color: c.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.8),
+                    color: c.outlineVariant.withValues(alpha: 0.8),
                     width: 1,
                   ),
                 ),
@@ -84,14 +43,14 @@ class GradesScreen extends StatelessWidget {
                     Text(
                       'Semester 5',
                       style: AppTextStyles.labelLg(
-                        color: AppColors.onSurfaceVariant,
+                        color: c.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.expand_more_rounded,
                       size: 16,
-                      color: AppColors.onSurfaceVariant,
+                      color: c.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -104,19 +63,19 @@ class GradesScreen extends StatelessWidget {
               children: [
                 Text(
                   'Subject Breakdown',
-                  style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+                  style: AppTextStyles.headlineMd(color: c.onSurface),
                 ),
-                const Icon(Icons.filter_list_rounded,
-                    color: AppColors.outline, size: 22),
+                Icon(Icons.filter_list_rounded,
+                    color: c.outline, size: 22),
               ],
             ),
             const SizedBox(height: 14),
             // Accordions
-            ...List.generate(_subjects.length, (i) {
+            ...List.generate(subjects.length, (i) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: SubjectAccordion(
-                  data: _subjects[i],
+                  data: subjects[i],
                   initiallyExpanded: false,
                 ),
               );
@@ -125,5 +84,51 @@ class GradesScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  List<SubjectData> _buildSubjects(ColorScheme c) {
+    return [
+      SubjectData(
+        icon: Icons.terminal_rounded,
+        iconColor: c.primary,
+        iconBg: c.primary.withValues(alpha: 0.1),
+        name: 'Algorithm Design',
+        code: 'CS301 \u2022 Dr. Aris',
+        totalScore: 85,
+        maxTotal: 100,
+        breakdown: [
+          SubjectScore(label: 'Sessional Exams', score: 25, maxScore: 30),
+          SubjectScore(label: 'Practical & Lab', score: 18, maxScore: 20),
+          SubjectScore(label: 'Final Examination', score: 42, maxScore: 50),
+        ],
+      ),
+      SubjectData(
+        icon: Icons.settings_ethernet_rounded,
+        iconColor: c.secondary,
+        iconBg: c.secondary.withValues(alpha: 0.1),
+        name: 'Operating Systems',
+        code: 'CS304 \u2022 Prof. Miller',
+        totalScore: 92,
+        maxTotal: 100,
+        breakdown: [
+          SubjectScore(label: 'Sessional Exams', score: 28, maxScore: 30),
+          SubjectScore(label: 'Practical & Lab', score: 19, maxScore: 20),
+          SubjectScore(label: 'Final Examination', score: 45, maxScore: 50),
+        ],
+      ),
+      SubjectData(
+        icon: Icons.storage_rounded,
+        iconColor: c.tertiary,
+        iconBg: c.tertiary.withValues(alpha: 0.1),
+        name: 'Database Systems',
+        code: 'CS302 \u2022 Dr. Watson',
+        totalScore: 78,
+        maxTotal: 100,
+        breakdown: [
+          SubjectScore(
+              label: 'Final breakdown not yet published.', score: 0, maxScore: 1),
+        ],
+      ),
+    ];
   }
 }

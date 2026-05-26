@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/top_app_bar.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_text_styles.dart';
+import '../../theme/theme_extensions.dart';
 import 'widgets/motivation_card.dart';
 import 'widgets/next_up_card.dart';
 import 'widgets/stat_card.dart';
 import 'widgets/task_list.dart';
-import '../../theme/app_text_styles.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final extra = context.extraColors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.surface,
       appBar: const StudentHubAppBar(title: 'StudentHub'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -36,22 +38,22 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: StatCard(
                     icon: Icons.school_rounded,
-                    iconColor: AppColors.primary,
-                    iconBg: AppColors.primary.withValues(alpha: 0.1),
+                    iconColor: c.primary,
+                    iconBg: c.primary.withValues(alpha: 0.1),
                     label: 'Current CGPA',
                     value: '8.5',
                     footer: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.trending_up_rounded,
-                          color: AppColors.success,
+                          color: extra.success,
                           size: 16,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           '+0.2 this sem',
                           style: AppTextStyles.labelLg(
-                            color: AppColors.success,
+                            color: extra.success,
                           ),
                         ),
                       ],
@@ -62,8 +64,8 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: StatCard(
                     icon: Icons.event_busy_rounded,
-                    iconColor: AppColors.error,
-                    iconBg: AppColors.error.withValues(alpha: 0.1),
+                    iconColor: c.error,
+                    iconBg: c.error.withValues(alpha: 0.1),
                     label: 'Deadlines',
                     value: '3 Today',
                     footer: GestureDetector(
@@ -71,10 +73,10 @@ class DashboardScreen extends StatelessWidget {
                       child: Text(
                         'View tasks',
                         style: AppTextStyles.labelLg(
-                          color: AppColors.primary,
+                          color: c.primary,
                         ).copyWith(
                           decoration: TextDecoration.underline,
-                          decorationColor: AppColors.primary,
+                          decorationColor: c.primary,
                           decorationThickness: 2,
                         ),
                       ),
@@ -96,6 +98,7 @@ class DashboardScreen extends StatelessWidget {
 class _GreetingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final hour = DateTime.now().hour;
     final greeting = hour < 12
         ? 'Good morning,'
@@ -107,13 +110,13 @@ class _GreetingHeader extends StatelessWidget {
       children: [
         Text(
           greeting,
-          style: AppTextStyles.labelLg(color: AppColors.onSurfaceVariant)
+          style: AppTextStyles.labelLg(color: c.onSurfaceVariant)
               .copyWith(letterSpacing: 0.5),
         ),
         const SizedBox(height: 2),
         Text(
           'Neeraj',
-          style: AppTextStyles.headlineLgMobile(color: AppColors.onBackground),
+          style: AppTextStyles.headlineLgMobile(color: c.onSurface),
         ),
       ],
     );

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../theme/app_theme.dart';
+import '../../../theme/theme_extensions.dart';
+
+final _poppinsTitle = GoogleFonts.poppins(
+  fontSize: 30,
+  fontWeight: FontWeight.w700,
+  fontStyle: FontStyle.italic,
+);
 
 /// The top branding section shared by login and signup screens.
 ///
-/// On the login screen: shows a cursive "Student Hub" title, a welcome subtitle,
-/// and a short description — no icon.
-///
-/// On the signup screen: shows a graduation-cap icon in a circular badge,
-/// a bold "Create Account" title, and a two-line description.
+/// On the login screen: shows a cursive "StudentHub" logo with a school icon badge.
+/// On the signup screen: shows a clean sans-serif "Join StudentHub" logo.
 class AuthHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String description;
-  final bool showLogo;
   final bool useCursiveTitle;
 
   const AuthHeader({
@@ -21,42 +23,36 @@ class AuthHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.description,
-    this.showLogo = false,
     this.useCursiveTitle = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 0),
+    final c = context.colors;
+    final extra = context.extraColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         children: [
-          // Graduation cap icon badge (signup only)
-          if (showLogo) ...[
+          // Icon badge (Only shown if cursive title style is active, e.g. login screen)
+          if (useCursiveTitle) ...[
             Container(
-              width: 56,
-              height: 56,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [
-                    AppColors.primaryContainer,
-                    AppColors.primary,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: extra.primaryFixed,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: c.primary.withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.school_rounded,
-                color: AppColors.onPrimary,
+                color: c.primary,
                 size: 28,
               ),
             ),
@@ -67,16 +63,11 @@ class AuthHeader extends StatelessWidget {
           Text(
             title,
             style: useCursiveTitle
-                ? GoogleFonts.poppins(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    fontStyle: FontStyle.italic,
-                    color: AppColors.primary,
-                  )
-                : GoogleFonts.inter(
+                ? _poppinsTitle.copyWith(color: c.primary)
+                : TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.onSurface,
+                    color: c.onSurface,
                   ),
           ),
 
@@ -85,10 +76,10 @@ class AuthHeader extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               subtitle!,
-              style: GoogleFonts.inter(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.onSurface,
+                color: c.onSurface,
               ),
             ),
           ],
@@ -99,11 +90,11 @@ class AuthHeader extends StatelessWidget {
           Text(
             description,
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w400,
               height: 1.5,
-              color: AppColors.onSurfaceVariant,
+              color: c.onSurfaceVariant,
             ),
           ),
         ],

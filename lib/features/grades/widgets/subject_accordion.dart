@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 
 class SubjectScore {
   final String label;
@@ -79,11 +79,12 @@ class _SubjectAccordionState extends State<SubjectAccordion>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: c.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(color: c.outlineVariant.withValues(alpha: 0.5)),
       ),
       clipBehavior: Clip.hardEdge,
       child: Column(
@@ -116,14 +117,14 @@ class _SubjectAccordionState extends State<SubjectAccordion>
                         children: [
                           Text(
                             widget.data.name,
-                            style: AppTextStyles.bodyLg(color: AppColors.onSurface)
+                            style: AppTextStyles.bodyLg(color: c.onSurface)
                                 .copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             widget.data.code,
                             style: AppTextStyles.labelLg(
-                                color: AppColors.onSurfaceVariant),
+                                color: c.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -131,14 +132,14 @@ class _SubjectAccordionState extends State<SubjectAccordion>
                     // Score
                     Text(
                       '${widget.data.totalScore}/${widget.data.maxTotal}',
-                      style: AppTextStyles.headlineMd(color: AppColors.primary),
+                      style: AppTextStyles.headlineMd(color: c.primary),
                     ),
                     const SizedBox(width: 8),
                     // Chevron
                     RotationTransition(
                       turns: _iconAnim,
-                      child: const Icon(Icons.expand_more_rounded,
-                          color: AppColors.onSurfaceVariant, size: 22),
+                      child: Icon(Icons.expand_more_rounded,
+                          color: c.onSurfaceVariant, size: 22),
                     ),
                   ],
                 ),
@@ -152,7 +153,7 @@ class _SubjectAccordionState extends State<SubjectAccordion>
               children: [
                 Divider(
                   height: 1,
-                  color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                  color: c.outlineVariant.withValues(alpha: 0.5),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -177,6 +178,8 @@ class _ScoreRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final extra = context.extraColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -184,12 +187,12 @@ class _ScoreRow extends StatelessWidget {
           Expanded(
             child: Text(
               score.label,
-              style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+              style: AppTextStyles.bodyMd(color: c.onSurfaceVariant),
             ),
           ),
           Text(
             '${score.score} / ${score.maxScore}',
-            style: AppTextStyles.bodyMd(color: AppColors.onSurface)
+            style: AppTextStyles.bodyMd(color: c.onSurface)
                 .copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 12),
@@ -200,9 +203,9 @@ class _ScoreRow extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: score.fraction,
                 minHeight: 6,
-                backgroundColor: AppColors.surfaceVariant,
+                backgroundColor: extra.surfaceVariant,
                 valueColor:
-                    const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    AlwaysStoppedAnimation<Color>(c.primary),
               ),
             ),
           ),

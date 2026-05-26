@@ -1,6 +1,105 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+// ---------------------------------------------------------------------------
+// Extra semantic colors not covered by the standard ColorScheme.
+// Accessed via Theme.of(context).extension<AppExtraColors>()!
+// ---------------------------------------------------------------------------
+
+class AppExtraColors extends ThemeExtension<AppExtraColors> {
+  final Color primaryFixed;
+  final Color primaryFixedDim;
+  final Color onPrimaryFixed;
+  final Color onPrimaryFixedVariant;
+  final Color secondaryFixed;
+  final Color secondaryFixedDim;
+  final Color onSecondaryFixed;
+  final Color onSecondaryFixedVariant;
+  final Color tertiaryFixed;
+  final Color tertiaryFixedDim;
+  final Color onTertiaryFixed;
+  final Color onTertiaryFixedVariant;
+  final Color success;
+  final Color surfaceVariant;
+
+  const AppExtraColors({
+    required this.primaryFixed,
+    required this.primaryFixedDim,
+    required this.onPrimaryFixed,
+    required this.onPrimaryFixedVariant,
+    required this.secondaryFixed,
+    required this.secondaryFixedDim,
+    required this.onSecondaryFixed,
+    required this.onSecondaryFixedVariant,
+    required this.tertiaryFixed,
+    required this.tertiaryFixedDim,
+    required this.onTertiaryFixed,
+    required this.onTertiaryFixedVariant,
+    required this.success,
+    required this.surfaceVariant,
+  });
+
+  @override
+  AppExtraColors copyWith({
+    Color? primaryFixed,
+    Color? primaryFixedDim,
+    Color? onPrimaryFixed,
+    Color? onPrimaryFixedVariant,
+    Color? secondaryFixed,
+    Color? secondaryFixedDim,
+    Color? onSecondaryFixed,
+    Color? onSecondaryFixedVariant,
+    Color? tertiaryFixed,
+    Color? tertiaryFixedDim,
+    Color? onTertiaryFixed,
+    Color? onTertiaryFixedVariant,
+    Color? success,
+    Color? surfaceVariant,
+  }) {
+    return AppExtraColors(
+      primaryFixed: primaryFixed ?? this.primaryFixed,
+      primaryFixedDim: primaryFixedDim ?? this.primaryFixedDim,
+      onPrimaryFixed: onPrimaryFixed ?? this.onPrimaryFixed,
+      onPrimaryFixedVariant: onPrimaryFixedVariant ?? this.onPrimaryFixedVariant,
+      secondaryFixed: secondaryFixed ?? this.secondaryFixed,
+      secondaryFixedDim: secondaryFixedDim ?? this.secondaryFixedDim,
+      onSecondaryFixed: onSecondaryFixed ?? this.onSecondaryFixed,
+      onSecondaryFixedVariant: onSecondaryFixedVariant ?? this.onSecondaryFixedVariant,
+      tertiaryFixed: tertiaryFixed ?? this.tertiaryFixed,
+      tertiaryFixedDim: tertiaryFixedDim ?? this.tertiaryFixedDim,
+      onTertiaryFixed: onTertiaryFixed ?? this.onTertiaryFixed,
+      onTertiaryFixedVariant: onTertiaryFixedVariant ?? this.onTertiaryFixedVariant,
+      success: success ?? this.success,
+      surfaceVariant: surfaceVariant ?? this.surfaceVariant,
+    );
+  }
+
+  @override
+  AppExtraColors lerp(ThemeExtension<AppExtraColors>? other, double t) {
+    if (other is! AppExtraColors) return this;
+    return AppExtraColors(
+      primaryFixed: Color.lerp(primaryFixed, other.primaryFixed, t)!,
+      primaryFixedDim: Color.lerp(primaryFixedDim, other.primaryFixedDim, t)!,
+      onPrimaryFixed: Color.lerp(onPrimaryFixed, other.onPrimaryFixed, t)!,
+      onPrimaryFixedVariant: Color.lerp(onPrimaryFixedVariant, other.onPrimaryFixedVariant, t)!,
+      secondaryFixed: Color.lerp(secondaryFixed, other.secondaryFixed, t)!,
+      secondaryFixedDim: Color.lerp(secondaryFixedDim, other.secondaryFixedDim, t)!,
+      onSecondaryFixed: Color.lerp(onSecondaryFixed, other.onSecondaryFixed, t)!,
+      onSecondaryFixedVariant: Color.lerp(onSecondaryFixedVariant, other.onSecondaryFixedVariant, t)!,
+      tertiaryFixed: Color.lerp(tertiaryFixed, other.tertiaryFixed, t)!,
+      tertiaryFixedDim: Color.lerp(tertiaryFixedDim, other.tertiaryFixedDim, t)!,
+      onTertiaryFixed: Color.lerp(onTertiaryFixed, other.onTertiaryFixed, t)!,
+      onTertiaryFixedVariant: Color.lerp(onTertiaryFixedVariant, other.onTertiaryFixedVariant, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      surfaceVariant: Color.lerp(surfaceVariant, other.surfaceVariant, t)!,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Light palette constants (kept for backward compatibility / reference).
+// ---------------------------------------------------------------------------
+
 class AppColors {
   // Primary
   static const primary = Color(0xFF451EBB);
@@ -67,8 +166,33 @@ class AppColors {
   static const success = Color(0xFF008544);
 }
 
+// ---------------------------------------------------------------------------
+// Builds both light and dark ThemeData.
+// Cached as static final fields to prevent recalculation overhead.
+// ---------------------------------------------------------------------------
+
 class AppTheme {
-  static ThemeData get light {
+  // ---- Light ----
+  static const _lightExtra = AppExtraColors(
+    primaryFixed: AppColors.primaryFixed,
+    primaryFixedDim: AppColors.primaryFixedDim,
+    onPrimaryFixed: AppColors.onPrimaryFixed,
+    onPrimaryFixedVariant: AppColors.onPrimaryFixedVariant,
+    secondaryFixed: AppColors.secondaryFixed,
+    secondaryFixedDim: AppColors.secondaryFixedDim,
+    onSecondaryFixed: AppColors.onSecondaryFixed,
+    onSecondaryFixedVariant: AppColors.onSecondaryFixedVariant,
+    tertiaryFixed: AppColors.tertiaryFixed,
+    tertiaryFixedDim: AppColors.tertiaryFixedDim,
+    onTertiaryFixed: AppColors.onTertiaryFixed,
+    onTertiaryFixedVariant: AppColors.onTertiaryFixedVariant,
+    success: AppColors.success,
+    surfaceVariant: AppColors.surfaceVariant,
+  );
+
+  static final ThemeData light = _buildLightTheme();
+
+  static ThemeData _buildLightTheme() {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
       primary: AppColors.primary,
@@ -96,6 +220,13 @@ class AppTheme {
       onInverseSurface: AppColors.inverseOnSurface,
       inversePrimary: AppColors.inversePrimary,
       surfaceTint: AppColors.surfaceTint,
+      surfaceDim: AppColors.surfaceDim,
+      surfaceBright: AppColors.surfaceBright,
+      surfaceContainerLowest: AppColors.surfaceContainerLowest,
+      surfaceContainerLow: AppColors.surfaceContainerLow,
+      surfaceContainer: AppColors.surfaceContainer,
+      surfaceContainerHigh: AppColors.surfaceContainerHigh,
+      surfaceContainerHighest: AppColors.surfaceContainerHighest,
     );
 
     return ThemeData(
@@ -104,6 +235,76 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: GoogleFonts.inter().fontFamily,
       textTheme: GoogleFonts.interTextTheme(),
+      extensions: const [_lightExtra],
+    );
+  }
+
+  // ---- Dark ----
+  static const _darkExtra = AppExtraColors(
+    primaryFixed: Color(0xFFE6DEFF),
+    primaryFixedDim: Color(0xFFCABEFF),
+    onPrimaryFixed: Color(0xFF1C0062),
+    onPrimaryFixedVariant: Color(0xFFB49AFF),
+    secondaryFixed: Color(0xFFE5E2E1),
+    secondaryFixedDim: Color(0xFFC8C6C5),
+    onSecondaryFixed: Color(0xFF1C1B1B),
+    onSecondaryFixedVariant: Color(0xFFC8C6C5),
+    tertiaryFixed: Color(0xFFE2E2E7),
+    tertiaryFixedDim: Color(0xFFC6C6CB),
+    onTertiaryFixed: Color(0xFF1A1C1F),
+    onTertiaryFixedVariant: Color(0xFFC6C6CB),
+    success: Color(0xFF6FDB9A),
+    surfaceVariant: Color(0xFF484554),
+  );
+
+  static final ThemeData dark = _buildDarkTheme();
+
+  static ThemeData _buildDarkTheme() {
+    const colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: Color(0xFFB49AFF),
+      onPrimary: Color(0xFF1C0062),
+      primaryContainer: Color(0xFF3A2196),
+      onPrimaryContainer: Color(0xFFE6DEFF),
+      secondary: Color(0xFFC8C6C5),
+      onSecondary: Color(0xFF313030),
+      secondaryContainer: Color(0xFF474646),
+      onSecondaryContainer: Color(0xFFE5E2E1),
+      tertiary: Color(0xFFC6C6CB),
+      onTertiary: Color(0xFF2F3034),
+      tertiaryContainer: Color(0xFF45474B),
+      onTertiaryContainer: Color(0xFFE2E2E7),
+      error: Color(0xFFFFB4AB),
+      onError: Color(0xFF690005),
+      errorContainer: Color(0xFF93000A),
+      onErrorContainer: Color(0xFFFFDAD6),
+      surface: Color(0xFF131218),
+      onSurface: Color(0xFFE5E1EC),
+      onSurfaceVariant: Color(0xFFC9C4D7),
+      outline: Color(0xFF938FA0),
+      outlineVariant: Color(0xFF484554),
+      inverseSurface: Color(0xFFE5E1EC),
+      onInverseSurface: Color(0xFF2F3038),
+      inversePrimary: Color(0xFF6042D6),
+      surfaceTint: Color(0xFFB49AFF),
+      surfaceDim: Color(0xFF131218),
+      surfaceBright: Color(0xFF39383F),
+      surfaceContainerLowest: Color(0xFF0E0D13),
+      surfaceContainerLow: Color(0xFF1B1A21),
+      surfaceContainer: Color(0xFF201F27),
+      surfaceContainerHigh: Color(0xFF2A292F),
+      surfaceContainerHighest: Color(0xFF353439),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: colorScheme.surface,
+      fontFamily: GoogleFonts.inter().fontFamily,
+      textTheme: GoogleFonts.interTextTheme(
+        ThemeData.dark().textTheme,
+      ),
+      extensions: const [_darkExtra],
     );
   }
 }

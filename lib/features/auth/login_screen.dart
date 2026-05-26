@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../theme/app_theme.dart';
 import '../../app_shell.dart';
+import '../../theme/theme_extensions.dart';
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
 import 'widgets/auth_header.dart';
-import 'widgets/social_login_row.dart';
 import 'widgets/auth_text_field.dart';
+import 'widgets/social_login_row.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,7 +17,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -29,22 +27,24 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: c.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header branding
+              const SizedBox(height: 32),
+
+              // Shared Auth Header
               const AuthHeader(
-                title: 'Student Hub',
-                subtitle: 'Welcome back!',
-                description: 'Log in to your student portal.',
-                showLogo: false,
+                title: 'StudentHub',
+                description: 'Your academic world, connected & organized.',
                 useCursiveTitle: true,
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 32),
 
               // Form card
               _buildFormCard(context),
@@ -57,10 +57,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Text(
                     "Don't have an account? ",
-                    style: GoogleFonts.inter(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
-                      color: AppColors.onSurfaceVariant,
+                      color: c.onSurfaceVariant,
                     ),
                   ),
                   GestureDetector(
@@ -74,10 +74,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     child: Text(
                       'Sign Up',
-                      style: GoogleFonts.inter(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: c.primary,
                       ),
                     ),
                   ),
@@ -92,51 +92,47 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildFormCard(BuildContext context) {
+    final c = context.colors;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.06),
-            blurRadius: 32,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+          color: c.outlineVariant.withValues(alpha: 0.6),
           width: 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: c.primary.withValues(alpha: 0.03),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Email field
+          // Email
           AuthTextField(
-            controller: _emailController,
             label: 'EMAIL ADDRESS',
-            hintText: 'Enter your email',
+            hintText: 'neeraj.s@studenthub.edu',
             prefixIcon: Icons.mail_outline_rounded,
+            controller: _emailController,
             keyboardType: TextInputType.emailAddress,
           ),
 
           const SizedBox(height: 20),
 
-          // Password field with forgot link
+          // Password
           AuthTextField(
-            controller: _passwordController,
             label: 'PASSWORD',
-            hintText: 'Enter your password',
+            hintText: '••••••••',
             prefixIcon: Icons.lock_outline_rounded,
-            obscureText: _obscurePassword,
-            trailingLabel: 'Forgot Password?',
+            controller: _passwordController,
+            obscureText: true,
+            trailingLabel: 'Forgot?',
             onTrailingTap: () {
               Navigator.push(
                 context,
@@ -145,55 +141,44 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               );
             },
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                color: AppColors.onSurfaceVariant,
-                size: 20,
-              ),
-              onPressed: () {
-                setState(() => _obscurePassword = !_obscurePassword);
-              },
-            ),
           ),
 
           const SizedBox(height: 28),
 
-          // Login button
-          _buildLoginButton(),
+          // Login Button
+          _buildLoginButton(context),
 
           const SizedBox(height: 24),
 
-          // Divider with "OR CONTINUE WITH"
+          // Divider
           _buildDivider(),
 
           const SizedBox(height: 20),
 
-          // Social login buttons
+          // Social login buttons row
           const SocialLoginRow(),
         ],
       ),
     );
   }
 
-  Widget _buildLoginButton() {
+  Widget _buildLoginButton(BuildContext context) {
+    final c = context.colors;
     return Container(
       height: 52,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [
-            AppColors.primaryContainer,
-            AppColors.primary,
+            c.primaryContainer,
+            c.primary,
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.35),
+            color: c.primary.withValues(alpha: 0.35),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -216,10 +201,10 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         child: Text(
           'Login',
-          style: GoogleFonts.inter(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: AppColors.onPrimary,
+            color: c.onPrimary,
           ),
         ),
       ),
@@ -227,11 +212,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildDivider() {
+    final c = context.colors;
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Divider(
-            color: AppColors.outlineVariant,
+            color: c.outlineVariant,
             thickness: 1,
           ),
         ),
@@ -239,17 +225,17 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             'OR CONTINUE WITH',
-            style: GoogleFonts.inter(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.8,
-              color: AppColors.onSurfaceVariant,
+              color: c.onSurfaceVariant,
             ),
           ),
         ),
-        const Expanded(
+        Expanded(
           child: Divider(
-            color: AppColors.outlineVariant,
+            color: c.outlineVariant,
             thickness: 1,
           ),
         ),

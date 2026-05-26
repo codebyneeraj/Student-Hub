@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 
 class _TaskItem {
   final String title;
   final String badge;
-  final Color badgeBg;
-  final Color badgeText;
+  final _BadgeStyle badgeStyle;
   bool checked = false;
 
   _TaskItem({
     required this.title,
     required this.badge,
-    required this.badgeBg,
-    required this.badgeText,
+    required this.badgeStyle,
   });
 }
+
+enum _BadgeStyle { error, primary, neutral }
 
 class TaskList extends StatefulWidget {
   const TaskList({super.key});
@@ -29,25 +29,23 @@ class _TaskListState extends State<TaskList> {
     _TaskItem(
       title: 'Submit Algorithm Assignment',
       badge: 'Due Today',
-      badgeBg: AppColors.errorContainer,
-      badgeText: AppColors.onErrorContainer,
+      badgeStyle: _BadgeStyle.error,
     ),
     _TaskItem(
       title: 'Research Paper Draft',
       badge: 'High Priority',
-      badgeBg: AppColors.primaryFixed,
-      badgeText: AppColors.onPrimaryFixed,
+      badgeStyle: _BadgeStyle.primary,
     ),
     _TaskItem(
       title: 'Prep for Lab Quiz',
       badge: 'Tomorrow',
-      badgeBg: AppColors.surfaceContainerHigh,
-      badgeText: AppColors.onSurfaceVariant,
+      badgeStyle: _BadgeStyle.neutral,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -57,11 +55,11 @@ class _TaskListState extends State<TaskList> {
           children: [
             Text(
               'My Tasks',
-              style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+              style: AppTextStyles.headlineMd(color: c.onSurface),
             ),
-            const Icon(
+            Icon(
               Icons.more_horiz_rounded,
-              color: AppColors.onSurfaceVariant,
+              color: c.onSurfaceVariant,
             ),
           ],
         ),
@@ -90,15 +88,33 @@ class _TaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final extra = context.extraColors;
+
+    // Resolve badge colors based on style
+    Color badgeBg;
+    Color badgeText;
+    switch (task.badgeStyle) {
+      case _BadgeStyle.error:
+        badgeBg = c.errorContainer;
+        badgeText = c.onErrorContainer;
+      case _BadgeStyle.primary:
+        badgeBg = extra.primaryFixed;
+        badgeText = extra.onPrimaryFixed;
+      case _BadgeStyle.neutral:
+        badgeBg = c.surfaceContainerHigh;
+        badgeText = c.onSurfaceVariant;
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
+          color: c.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.outlineVariant.withValues(alpha: 0.6),
+            color: c.outlineVariant.withValues(alpha: 0.6),
           ),
         ),
         child: Padding(
@@ -111,10 +127,10 @@ class _TaskRow extends StatelessWidget {
                 child: Checkbox(
                   value: task.checked,
                   onChanged: onChanged,
-                  activeColor: AppColors.primary,
+                  activeColor: c.primary,
                   shape: const CircleBorder(),
-                  side: const BorderSide(
-                    color: AppColors.outlineVariant,
+                  side: BorderSide(
+                    color: c.outlineVariant,
                     width: 1.5,
                   ),
                 ),
@@ -125,8 +141,8 @@ class _TaskRow extends StatelessWidget {
                   task.title,
                   style: AppTextStyles.bodyLg(
                     color: task.checked
-                        ? AppColors.onSurfaceVariant
-                        : AppColors.onSurface,
+                        ? c.onSurfaceVariant
+                        : c.onSurface,
                   ).copyWith(
                     decoration:
                         task.checked ? TextDecoration.lineThrough : null,
@@ -138,12 +154,12 @@ class _TaskRow extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: task.badgeBg,
+                  color: badgeBg,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   task.badge,
-                  style: AppTextStyles.labelLg(color: task.badgeText),
+                  style: AppTextStyles.labelLg(color: badgeText),
                 ),
               ),
             ],
@@ -157,12 +173,13 @@ class _TaskRow extends StatelessWidget {
 class _AddTaskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: c.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.6),
+          color: c.outlineVariant.withValues(alpha: 0.6),
           style: BorderStyle.solid,
           width: 1,
         ),
@@ -174,12 +191,12 @@ class _AddTaskRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              const Icon(Icons.add_rounded, color: AppColors.primary, size: 22),
+              Icon(Icons.add_rounded, color: c.primary, size: 22),
               const SizedBox(width: 12),
               Text(
                 'Add Task',
                 style: AppTextStyles.bodyMd(
-                  color: AppColors.onSurfaceVariant,
+                  color: c.onSurfaceVariant,
                 ),
               ),
             ],

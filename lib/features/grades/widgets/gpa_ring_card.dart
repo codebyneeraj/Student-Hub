@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 
 class GpaRingCard extends StatefulWidget {
   final double gpa;
@@ -43,12 +43,14 @@ class _GpaRingCardState extends State<GpaRingCard>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
+    final extra = context.extraColors;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: c.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.4)),
+        border: Border.all(color: c.outlineVariant.withValues(alpha: 0.4)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -69,8 +71,8 @@ class _GpaRingCardState extends State<GpaRingCard>
                 return CustomPaint(
                   painter: _RingPainter(
                     progress: (widget.gpa / widget.maxGpa) * _anim.value,
-                    ringColor: AppColors.primary,
-                    trackColor: AppColors.surfaceVariant,
+                    ringColor: c.primary,
+                    trackColor: extra.surfaceVariant,
                     strokeWidth: 8,
                   ),
                   child: Center(
@@ -80,12 +82,12 @@ class _GpaRingCardState extends State<GpaRingCard>
                         Text(
                           widget.gpa.toStringAsFixed(1),
                           style: AppTextStyles.display(
-                              color: AppColors.onSurface),
+                              color: c.onSurface),
                         ),
                         Text(
                           'GPA',
                           style: AppTextStyles.labelLg(
-                            color: AppColors.onSurfaceVariant,
+                            color: c.onSurfaceVariant,
                           ).copyWith(letterSpacing: 2),
                         ),
                       ],
@@ -103,8 +105,8 @@ class _GpaRingCardState extends State<GpaRingCard>
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
+                decoration: BoxDecoration(
+                  color: c.primary,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -112,7 +114,7 @@ class _GpaRingCardState extends State<GpaRingCard>
               Text(
                 widget.rank,
                 style: AppTextStyles.bodyMd(
-                    color: AppColors.onSurfaceVariant),
+                    color: c.onSurfaceVariant),
               ),
             ],
           ),

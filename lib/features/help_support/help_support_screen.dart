@@ -1,32 +1,33 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/app_text_styles.dart';
+import '../../theme/theme_extensions.dart';
 
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.surface,
       appBar: AppBar(
         titleSpacing: 0,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.surface,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
+          icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'StudentHub',
-          style: AppTextStyles.headlineLgMobile(color: AppColors.primary),
+          style: AppTextStyles.headlineLgMobile(color: colors.primary),
         ),
         centerTitle: true,
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(Icons.help_outline_rounded, color: AppColors.primary, size: 24),
+            padding: const EdgeInsets.only(right: 16),
+            child: Icon(Icons.help_outline_rounded, color: colors.primary, size: 24),
           ),
         ],
       ),
@@ -38,32 +39,32 @@ class HelpSupportScreen extends StatelessWidget {
             // Headline
             Text(
               'How can we help?',
-              style: AppTextStyles.display(color: AppColors.onSurface).copyWith(fontSize: 28, height: 1.2),
+              style: AppTextStyles.display(color: colors.onSurface).copyWith(fontSize: 28, height: 1.2),
             ),
             const SizedBox(height: 20),
 
             // Search Bar
             Container(
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLow,
+                color: colors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.4), width: 1),
+                border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.4), width: 1),
               ),
               child: Row(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Icon(Icons.search_rounded, color: AppColors.outline, size: 22),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Icon(Icons.search_rounded, color: colors.outline, size: 22),
                   ),
                   Expanded(
                     child: TextField(
                       decoration: InputDecoration(
                         hintText: 'Search for FAQs, topics, or issues...',
-                        hintStyle: AppTextStyles.bodyMd(color: AppColors.outline),
+                        hintStyle: AppTextStyles.bodyMd(color: colors.outline),
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+                      style: AppTextStyles.bodyMd(color: colors.onSurface),
                     ),
                   ),
                 ],
@@ -75,10 +76,10 @@ class HelpSupportScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Common Topics', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                Text('Common Topics', style: AppTextStyles.headlineMd(color: colors.onSurface)),
                 Text(
                   'View All',
-                  style: AppTextStyles.labelLg(color: AppColors.primary).copyWith(fontSize: 13),
+                  style: AppTextStyles.labelLg(color: colors.primary).copyWith(fontSize: 13),
                 ),
               ],
             ),
@@ -90,18 +91,18 @@ class HelpSupportScreen extends StatelessWidget {
                 Expanded(
                   child: _TopicCard(
                     icon: Icons.lock_outline_rounded,
-                    iconBg: AppColors.primary.withValues(alpha: 0.12),
-                    iconColor: AppColors.primary,
+                    iconBg: colors.primary.withValues(alpha: 0.12),
+                    iconColor: colors.primary,
                     title: 'Login Issues',
                     subtitle: 'Reset password, MFA help.',
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: _TopicCard(
                     icon: Icons.sync_rounded,
-                    iconBg: AppColors.surfaceContainerHighest,
-                    iconColor: AppColors.onSurfaceVariant,
+                    iconBg: colors.surfaceContainerHighest,
+                    iconColor: colors.onSurfaceVariant,
                     title: 'Grade Sync',
                     subtitle: 'LMS connection errors.',
                   ),
@@ -111,10 +112,10 @@ class HelpSupportScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             // Full-width card
-            const _TopicCardWide(
+            _TopicCardWide(
               icon: Icons.calendar_today_outlined,
-              iconBg: AppColors.surfaceContainerHighest,
-              iconColor: AppColors.onSurfaceVariant,
+              iconBg: colors.surfaceContainerHighest,
+              iconColor: colors.onSurfaceVariant,
               title: 'Schedule Updates',
               subtitle: 'Classroom changes and holiday calendar notifications.',
             ),
@@ -122,11 +123,11 @@ class HelpSupportScreen extends StatelessWidget {
 
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: _TopicCard(
                     icon: Icons.phone_android_outlined,
-                    iconBg: AppColors.surfaceContainerHighest,
-                    iconColor: AppColors.onSurfaceVariant,
+                    iconBg: colors.surfaceContainerHighest,
+                    iconColor: colors.onSurfaceVariant,
                     title: 'App Settings',
                     subtitle: 'Notifications, Dark mode.',
                   ),
@@ -135,8 +136,8 @@ class HelpSupportScreen extends StatelessWidget {
                 Expanded(
                   child: _TopicCard(
                     icon: Icons.credit_card_outlined,
-                    iconBg: AppColors.primary.withValues(alpha: 0.12),
-                    iconColor: AppColors.primary,
+                    iconBg: colors.primary.withValues(alpha: 0.12),
+                    iconColor: colors.primary,
                     title: 'Payments',
                     subtitle: 'Tuition & campus fees.',
                   ),
@@ -146,7 +147,7 @@ class HelpSupportScreen extends StatelessWidget {
             const SizedBox(height: 28),
 
             // Still need help?
-            Text('Still need help?', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+            Text('Still need help?', style: AppTextStyles.headlineMd(color: colors.onSurface)),
             const SizedBox(height: 14),
 
             _ContactTile(
@@ -170,12 +171,12 @@ class HelpSupportScreen extends StatelessWidget {
                 children: [
                   Text(
                     'App Version 2.4.1 (Stable)',
-                    style: AppTextStyles.labelLg(color: AppColors.outline),
+                    style: AppTextStyles.labelLg(color: colors.outline),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Developed by StudentHub Team',
-                    style: AppTextStyles.labelLg(color: AppColors.outline),
+                    style: AppTextStyles.labelLg(color: colors.outline),
                   ),
                 ],
               ),
@@ -204,8 +205,9 @@ class _TopicCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
-      color: AppColors.surfaceContainerLow,
+      color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: () {},
@@ -214,7 +216,7 @@ class _TopicCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.3), width: 1),
+            border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3), width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,9 +228,9 @@ class _TopicCard extends StatelessWidget {
                 child: Icon(icon, color: iconColor, size: 22),
               ),
               const SizedBox(height: 12),
-              Text(title, style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(fontWeight: FontWeight.w600)),
+              Text(title, style: AppTextStyles.bodyLg(color: colors.onSurface).copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text(subtitle, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+              Text(subtitle, style: AppTextStyles.bodyMd(color: colors.onSurfaceVariant)),
             ],
           ),
         ),
@@ -254,8 +256,9 @@ class _TopicCardWide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
-      color: AppColors.surfaceContainerLow,
+      color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: () {},
@@ -264,7 +267,7 @@ class _TopicCardWide extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.3), width: 1),
+            border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3), width: 1),
           ),
           child: Row(
             children: [
@@ -272,9 +275,9 @@ class _TopicCardWide extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(fontWeight: FontWeight.w600)),
+                    Text(title, style: AppTextStyles.bodyLg(color: colors.onSurface).copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text(subtitle, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+                    Text(subtitle, style: AppTextStyles.bodyMd(color: colors.onSurfaceVariant)),
                   ],
                 ),
               ),
@@ -308,8 +311,9 @@ class _ContactTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
-      color: AppColors.surfaceContainerLow,
+      color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -318,7 +322,7 @@ class _ContactTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.3), width: 1),
+            border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3), width: 1),
           ),
           child: Row(
             children: [
@@ -326,22 +330,22 @@ class _ContactTile extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerHighest,
+                  color: colors.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColors.onSurface, size: 22),
+                child: Icon(icon, color: colors.onSurface, size: 22),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(fontWeight: FontWeight.w600)),
-                    Text(subtitle, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+                    Text(title, style: AppTextStyles.bodyLg(color: colors.onSurface).copyWith(fontWeight: FontWeight.w600)),
+                    Text(subtitle, style: AppTextStyles.bodyMd(color: colors.onSurfaceVariant)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.outline, size: 22),
+              Icon(Icons.chevron_right_rounded, color: colors.outline, size: 22),
             ],
           ),
         ),

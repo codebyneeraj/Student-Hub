@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 
 class DateStrip extends StatefulWidget {
   const DateStrip({super.key});
@@ -24,6 +24,7 @@ class _DateStripState extends State<DateStrip> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return SizedBox(
       height: 80,
       child: ListView.separated(
@@ -42,13 +43,13 @@ class _DateStripState extends State<DateStrip> {
               width: 58,
               decoration: BoxDecoration(
                 color: isActive
-                    ? AppColors.primary
-                    : AppColors.surfaceContainer,
+                    ? c.primary
+                    : c.surfaceContainer,
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: isActive
                     ? [
                         BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.25),
+                          color: c.primary.withValues(alpha: 0.25),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -62,8 +63,8 @@ class _DateStripState extends State<DateStrip> {
                     day.dayName,
                     style: AppTextStyles.labelLg(
                       color: isActive
-                          ? AppColors.onPrimary.withValues(alpha: 0.8)
-                          : AppColors.onSurfaceVariant,
+                          ? c.onPrimary.withValues(alpha: 0.8)
+                          : c.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -71,8 +72,8 @@ class _DateStripState extends State<DateStrip> {
                     day.date,
                     style: AppTextStyles.headlineMd(
                       color: isActive
-                          ? AppColors.onPrimary
-                          : AppColors.onSurface,
+                          ? c.onPrimary
+                          : c.onSurface,
                     ),
                   ),
                 ],

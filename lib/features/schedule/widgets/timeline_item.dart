@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../theme/app_theme.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/theme_extensions.dart';
 
 enum ClassType { lecture, lab, seminar, free }
 
@@ -34,15 +34,15 @@ class TimelineItem extends StatelessWidget {
     this.isLast = false,
   });
 
-  Color get _dotColor {
+  Color _dotColor(ColorScheme c) {
     switch (event.type) {
       case ClassType.lecture:
       case ClassType.seminar:
-        return AppColors.primary;
+        return c.primary;
       case ClassType.lab:
-        return AppColors.secondary;
+        return c.secondary;
       case ClassType.free:
-        return AppColors.outlineVariant;
+        return c.outlineVariant;
     }
   }
 
@@ -59,27 +59,28 @@ class TimelineItem extends StatelessWidget {
     }
   }
 
-  Color get _chipColor {
+  Color _chipColor(ColorScheme c) {
     switch (event.type) {
       case ClassType.lecture:
       case ClassType.seminar:
-        return AppColors.primary;
+        return c.primary;
       case ClassType.lab:
-        return AppColors.secondary;
+        return c.secondary;
       case ClassType.free:
-        return AppColors.outline;
+        return c.outline;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (event.isFree) {
-      return _buildFreeSlot();
+      return _buildFreeSlot(context);
     }
-    return _buildClassSlot();
+    return _buildClassSlot(context);
   }
 
-  Widget _buildFreeSlot() {
+  Widget _buildFreeSlot(BuildContext context) {
+    final c = context.colors;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,10 +92,10 @@ class TimelineItem extends StatelessWidget {
               children: [
                 Text(
                   event.time,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.outline,
+                    color: c.outline,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -105,8 +106,8 @@ class TimelineItem extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: AppColors.outlineVariant, width: 2),
-                    color: AppColors.surface,
+                        color: c.outlineVariant, width: 2),
+                    color: c.surface,
                   ),
                 ),
               ],
@@ -122,7 +123,7 @@ class TimelineItem extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border.symmetric(
                     horizontal: BorderSide(
-                      color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                      color: c.outlineVariant.withValues(alpha: 0.5),
                       style: BorderStyle.solid,
                     ),
                   ),
@@ -130,7 +131,7 @@ class TimelineItem extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   event.title ?? 'Free',
-                  style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)
+                  style: AppTextStyles.bodyMd(color: c.onSurfaceVariant)
                       .copyWith(fontStyle: FontStyle.italic),
                 ),
               ),
@@ -141,7 +142,9 @@ class TimelineItem extends StatelessWidget {
     );
   }
 
-  Widget _buildClassSlot() {
+  Widget _buildClassSlot(BuildContext context) {
+    final c = context.colors;
+    final chip = _chipColor(c);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -152,10 +155,10 @@ class TimelineItem extends StatelessWidget {
             children: [
               Text(
                 event.time,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.outline,
+                  color: c.outline,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -165,8 +168,8 @@ class TimelineItem extends StatelessWidget {
                 height: 12,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: _dotColor, width: 2),
-                  color: AppColors.surface,
+                  border: Border.all(color: _dotColor(c), width: 2),
+                  color: c.surface,
                 ),
               ),
             ],
@@ -179,10 +182,10 @@ class TimelineItem extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
+              color: c.surfaceContainerLow,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: AppColors.outlineVariant.withValues(alpha: 0.25),
+                color: c.outlineVariant.withValues(alpha: 0.25),
               ),
               boxShadow: [
                 BoxShadow(
@@ -202,7 +205,7 @@ class TimelineItem extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _chipColor.withValues(alpha: 0.1),
+                        color: chip.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -211,18 +214,18 @@ class TimelineItem extends StatelessWidget {
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.2,
-                          color: _chipColor,
+                          color: chip,
                         ),
                       ),
                     ),
-                    const Icon(Icons.more_vert_rounded,
-                        color: AppColors.onSurfaceVariant, size: 18),
+                    Icon(Icons.more_vert_rounded,
+                        color: c.onSurfaceVariant, size: 18),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
                   event.title ?? '',
-                  style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+                  style: AppTextStyles.headlineMd(color: c.onSurface),
                 ),
                 if (event.location != null) ...[
                   const SizedBox(height: 6),
@@ -230,14 +233,14 @@ class TimelineItem extends StatelessWidget {
                     children: [
                       Icon(
                         event.locationIcon ?? Icons.location_on_outlined,
-                        color: AppColors.onSurfaceVariant,
+                        color: c.onSurfaceVariant,
                         size: 15,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         event.location!,
                         style: AppTextStyles.bodyMd(
-                            color: AppColors.onSurfaceVariant),
+                            color: c.onSurfaceVariant),
                       ),
                     ],
                   ),

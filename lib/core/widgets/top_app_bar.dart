@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/app_text_styles.dart';
+import '../../theme/theme_extensions.dart';
+import '../../main.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/help_support/help_support_screen.dart';
@@ -16,21 +17,22 @@ class StudentHubAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return AppBar(
       titleSpacing: 20,
       elevation: 0,
-      backgroundColor: AppColors.background.withValues(alpha: 0.88),
+      backgroundColor: c.surface.withValues(alpha: 0.88),
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
-      systemOverlayStyle: const SystemUiOverlayStyle(
+      systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: context.isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: context.isDark ? Brightness.dark : Brightness.light,
       ),
       title: Text(
         title,
         style: AppTextStyles.headlineLgMobile(
-          color: AppColors.primary,
+          color: c.primary,
         ),
       ),
       actions: [
@@ -50,7 +52,6 @@ class _MenuButton extends StatefulWidget {
 
 class _MenuButtonState extends State<_MenuButton> {
   bool _pressed = false;
-  bool _isDark = false;
 
   void _showDropdown(BuildContext context) {
     showGeneralDialog(
@@ -68,11 +69,11 @@ class _MenuButtonState extends State<_MenuButton> {
               child: Material(
                 color: Colors.transparent,
                 child: _DropdownMenuContent(
-                  isDark: _isDark,
+                  isDark: themeProvider.themeMode == ThemeMode.dark,
                   onDarkChanged: (val) {
-                    setState(() {
-                      _isDark = val;
-                    });
+                    themeProvider.setThemeMode(
+                      val ? ThemeMode.dark : ThemeMode.light,
+                    );
                   },
                 ),
               ),
@@ -96,6 +97,7 @@ class _MenuButtonState extends State<_MenuButton> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) {
@@ -110,12 +112,12 @@ class _MenuButtonState extends State<_MenuButton> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainer,
+            color: c.surfaceContainer,
             borderRadius: BorderRadius.circular(999),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.menu_rounded,
-            color: AppColors.onSurface,
+            color: c.onSurface,
             size: 20,
           ),
         ),
@@ -152,6 +154,7 @@ class _DropdownMenuContentState extends State<_DropdownMenuContent> {
     required VoidCallback onTap,
     bool isTop = false,
   }) {
+    final c = context.colors;
     return InkWell(
       onTap: onTap,
       borderRadius: isTop
@@ -166,14 +169,14 @@ class _DropdownMenuContentState extends State<_DropdownMenuContent> {
           children: [
             Icon(
               icon,
-              color: AppColors.onSurface,
+              color: c.onSurface,
               size: 22,
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 label,
-                style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(
+                style: AppTextStyles.bodyLg(color: c.onSurface).copyWith(
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -190,6 +193,7 @@ class _DropdownMenuContentState extends State<_DropdownMenuContent> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
+    final c = context.colors;
     return InkWell(
       onTap: () => onChanged(!value),
       borderRadius: const BorderRadius.only(
@@ -202,28 +206,30 @@ class _DropdownMenuContentState extends State<_DropdownMenuContent> {
           children: [
             Icon(
               icon,
-              color: AppColors.onSurface,
+              color: c.onSurface,
               size: 22,
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 label,
-                style: AppTextStyles.bodyLg(color: AppColors.onSurface).copyWith(
+                style: AppTextStyles.bodyLg(color: c.onSurface).copyWith(
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
             SizedBox(
               height: 32,
-              child: Switch(
-                value: value,
-                onChanged: onChanged,
-                activeThumbColor: Colors.white,
-                activeTrackColor: AppColors.primary,
-                inactiveThumbColor: Colors.white,
-                inactiveTrackColor: const Color(0xFFDCDAE6),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              child: IgnorePointer(
+                child: Switch(
+                  value: value,
+                  onChanged: null,
+                  activeThumbColor: Colors.white,
+                  activeTrackColor: c.primary,
+                  inactiveThumbColor: Colors.white,
+                  inactiveTrackColor: c.outlineVariant,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
               ),
             ),
           ],
@@ -234,14 +240,15 @@ class _DropdownMenuContentState extends State<_DropdownMenuContent> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Container(
       width: 240,
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: c.surfaceContainerLow,
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withValues(alpha: 0.08),
+            color: c.onSurface.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -276,7 +283,7 @@ class _DropdownMenuContentState extends State<_DropdownMenuContent> {
           Divider(
             height: 1,
             thickness: 1,
-            color: AppColors.outlineVariant.withValues(alpha: 0.3),
+            color: c.outlineVariant.withValues(alpha: 0.3),
           ),
           _buildRow(
             icon: Icons.help_outline_rounded,
