@@ -30,8 +30,7 @@ class _TabSwitcherState extends State<TabSwitcher> {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final tabWidth =
-              (constraints.maxWidth - 12) / widget.tabs.length;
+          final tabWidth = constraints.maxWidth / widget.tabs.length;
           return Stack(
             children: [
               // Sliding pill indicator
@@ -58,6 +57,7 @@ class _TabSwitcherState extends State<TabSwitcher> {
                       setState(() => _activeTab = i);
                       widget.onTabChanged?.call(i);
                     },
+                    behavior: HitTestBehavior.opaque,
                     child: SizedBox(
                       width: tabWidth,
                       child: Padding(

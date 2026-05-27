@@ -7,13 +7,37 @@ import 'widgets/next_up_card.dart';
 import 'widgets/stat_card.dart';
 import 'widgets/task_list.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final List<TaskItem> _tasks = [
+    TaskItem(
+      title: 'Submit Algorithm Assignment',
+      badge: 'Due Today',
+      badgeStyle: TaskBadgeStyle.error,
+    ),
+    TaskItem(
+      title: 'Research Paper Draft',
+      badge: 'High Priority',
+      badgeStyle: TaskBadgeStyle.primary,
+    ),
+    TaskItem(
+      title: 'Prep for Lab Quiz',
+      badge: 'Tomorrow',
+      badgeStyle: TaskBadgeStyle.neutral,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final extra = context.extraColors;
+    final tasksCount = _tasks.length;
+
     return Scaffold(
       backgroundColor: c.surface,
       appBar: const StudentHubAppBar(title: 'StudentHub'),
@@ -42,52 +66,28 @@ class DashboardScreen extends StatelessWidget {
                     iconBg: c.primary.withValues(alpha: 0.1),
                     label: 'Current CGPA',
                     value: '8.5',
-                    footer: Row(
-                      children: [
-                        Icon(
-                          Icons.trending_up_rounded,
-                          color: extra.success,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '+0.2 this sem',
-                          style: AppTextStyles.labelLg(
-                            color: extra.success,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: StatCard(
-                    icon: Icons.event_busy_rounded,
-                    iconColor: c.error,
-                    iconBg: c.error.withValues(alpha: 0.1),
-                    label: 'Deadlines',
-                    value: '3 Today',
-                    footer: GestureDetector(
-                      onTap: () {},
-                      child: Text(
-                        'View tasks',
-                        style: AppTextStyles.labelLg(
-                          color: c.primary,
-                        ).copyWith(
-                          decoration: TextDecoration.underline,
-                          decorationColor: c.primary,
-                          decorationThickness: 2,
-                        ),
-                      ),
-                    ),
+                    icon: Icons.task_alt_rounded,
+                    iconColor: c.secondary,
+                    iconBg: c.secondary.withValues(alpha: 0.1),
+                    label: 'Tasks',
+                    value: '$tasksCount Today',
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
             // Task list
-            const TaskList(),
+            TaskList(
+              tasks: _tasks,
+              onChanged: () {
+                setState(() {});
+              },
+            ),
           ],
         ),
       ),
@@ -115,7 +115,7 @@ class _GreetingHeader extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'Neeraj',
+          'User',
           style: AppTextStyles.headlineLgMobile(color: c.onSurface),
         ),
       ],

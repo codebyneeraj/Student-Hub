@@ -15,14 +15,49 @@ class SignupScreen extends StatefulWidget {
 class _SignupScreenState extends State<SignupScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _rollNumberController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _branchKey = GlobalKey<FormFieldState<String>>();
+  String? _selectedBranch;
+
+  final Map<String, String> _branches = {
+    '1': 'Civil',
+    '2': 'Mechanical',
+    '3': 'Computer',  
+    '4': 'Electronics',
+    '5': 'Electrical',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _rollNumberController.addListener(_onRollNumberChanged);
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _rollNumberController.removeListener(_onRollNumberChanged);
+    _rollNumberController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _onRollNumberChanged() {
+    final text = _rollNumberController.text.trim().toUpperCase();
+    if (text.startsWith('CO') && text.length >= 5) {
+      final branchDigit = text.substring(4, 5);
+      if (_branches.containsKey(branchDigit)) {
+        final newBranch = _branches[branchDigit];
+        if (_selectedBranch != newBranch) {
+          setState(() {
+            _selectedBranch = newBranch;
+          });
+          _branchKey.currentState?.didChange(newBranch);
+        }
+      }
+    }
   }
 
   @override
@@ -112,7 +147,7 @@ class _SignupScreenState extends State<SignupScreen> {
           // Full Name
           AuthTextField(
             label: 'FULL NAME',
-            hintText: 'Neeraj S',
+            hintText: 'Enter your name',
             prefixIcon: Icons.person_outline_rounded,
             controller: _nameController,
             textCapitalization: TextCapitalization.words,
@@ -123,11 +158,27 @@ class _SignupScreenState extends State<SignupScreen> {
           // Email
           AuthTextField(
             label: 'EMAIL ADDRESS',
-            hintText: 'neeraj.s@studenthub.edu',
+            hintText: 'Enter your email',
             prefixIcon: Icons.mail_outline_rounded,
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
           ),
+
+          const SizedBox(height: 16),
+
+          // Roll Number
+          AuthTextField(
+            label: 'ROLL NUMBER',
+            hintText: 'e.g. CO25343',
+            prefixIcon: Icons.badge_outlined,
+            controller: _rollNumberController,
+            textCapitalization: TextCapitalization.characters,
+          ),
+
+          const SizedBox(height: 16),
+
+          // Branch
+          _buildBranchDropdown(context),
 
           const SizedBox(height: 16),
 
@@ -235,6 +286,98 @@ class _SignupScreenState extends State<SignupScreen> {
             color: c.outlineVariant,
             thickness: 1,
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBranchDropdown(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'BRANCH',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.4,
+            color: c.onSurface,
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          key: _branchKey,
+          initialValue: _selectedBranch,
+          isExpanded: true,
+          hint: Text(
+            'Select your branch',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: c.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
+          ),
+          dropdownColor: c.surfaceContainerLowest,
+          icon: Icon(Icons.arrow_drop_down_rounded, color: c.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: c.onSurface,
+          ),
+          decoration: InputDecoration(
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 14, right: 10),
+              child: Icon(
+                Icons.account_tree_outlined,
+                size: 20,
+                color: c.onSurfaceVariant,
+              ),
+            ),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 44,
+              minHeight: 44,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: c.outlineVariant.withValues(alpha: 0.7),
+                width: 1,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: c.outlineVariant.withValues(alpha: 0.7),
+                width: 1,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: c.primary,
+                width: 1.5,
+              ),
+            ),
+            filled: true,
+            fillColor: c.surfaceContainerLowest,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          ),
+          items: _branches.values.map((branch) {
+            return DropdownMenuItem<String>(
+              value: branch,
+              child: Text(
+                branch,
+                overflow: TextOverflow.ellipsis,
+              ),
+            );
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              _selectedBranch = value;
+            });
+          },
         ),
       ],
     );

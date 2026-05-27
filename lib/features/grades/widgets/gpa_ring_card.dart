@@ -7,12 +7,14 @@ class GpaRingCard extends StatefulWidget {
   final double gpa;
   final double maxGpa;
   final String rank;
+  final bool isActive;
 
   const GpaRingCard({
     super.key,
     this.gpa = 8.5,
     this.maxGpa = 10.0,
     this.rank = 'Top 5% of class',
+    this.isActive = true,
   });
 
   @override
@@ -31,8 +33,24 @@ class _GpaRingCardState extends State<GpaRingCard>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-    _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
-    _ctrl.forward();
+    _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+    if (widget.isActive) {
+      _ctrl.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant GpaRingCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      _ctrl.reset();
+      _ctrl.forward();
+    } else if (!widget.isActive && oldWidget.isActive) {
+      _ctrl.reset();
+    } else if (widget.isActive && widget.gpa != oldWidget.gpa) {
+      _ctrl.reset();
+      _ctrl.forward();
+    }
   }
 
   @override
@@ -80,7 +98,7 @@ class _GpaRingCardState extends State<GpaRingCard>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          widget.gpa.toStringAsFixed(1),
+                          (widget.gpa * math.max(0.0, math.min(1.0, _anim.value))).toStringAsFixed(1),
                           style: AppTextStyles.display(
                               color: c.onSurface),
                         ),
@@ -151,15 +169,22 @@ class _RingPainter extends CustomPainter {
     canvas.drawCircle(center, radius, trackPaint);
 
     final progressPaint = Paint()
-      ..color = ringColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [
+          ringColor,
+          const Color(0xFF7C3AED), // Sleek, modern violet gradient
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       -math.pi / 2,
-      2 * math.pi * progress,
+      2 * math.pi * math.max(0.0, progress),
       false,
       progressPaint,
     );
