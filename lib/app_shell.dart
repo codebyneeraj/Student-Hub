@@ -15,19 +15,17 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
-  static const _screens = [
-    DashboardScreen(),
-    GradesScreen(),
-    ScheduleScreen(),
-    NotesScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: _screens,
+        children: [
+          const DashboardScreen(),
+          GradesScreen(isActive: _selectedIndex == 1),
+          const ScheduleScreen(),
+          const NotesScreen(),
+        ],
       ),
       bottomNavigationBar: StudentHubBottomNavBar(
         selectedIndex: _selectedIndex,

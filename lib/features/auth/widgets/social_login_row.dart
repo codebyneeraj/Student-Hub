@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/app_svg_icons.dart';
 import '../../../theme/theme_extensions.dart';
 
 /// The Google + Apple social login buttons row shown at the bottom of
@@ -13,7 +14,7 @@ class SocialLoginRow extends StatelessWidget {
         // Google button
         Expanded(
           child: _SocialButton(
-            icon: _GoogleIcon(),
+            icon: const GoogleSvgIcon(size: 22),
             label: 'Google',
             onTap: () {},
           ),
@@ -22,8 +23,7 @@ class SocialLoginRow extends StatelessWidget {
         // Apple button
         Expanded(
           child: _SocialButton(
-            icon: Icon(
-              Icons.apple_rounded,
+            icon: AppleSvgIcon(
               size: 22,
               color: context.isDark ? Colors.white : Colors.black,
             ),
@@ -85,77 +85,4 @@ class _SocialButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A simplified coloured Google "G" icon built with Canvas.
-class _GoogleIcon extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 20,
-      height: 20,
-      child: CustomPaint(
-        painter: _GoogleIconPainter(),
-      ),
-    );
-  }
-}
-
-class _GoogleIconPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double w = size.width;
-    final double r = w / 2;
-
-    final center = Offset(r, r);
-    final rect = Rect.fromCircle(center: center, radius: r);
-
-    // 1. Red (Top)
-    final redPaint = Paint()
-      ..color = const Color(0xFFEA4335)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.square;
-    canvas.drawArc(rect, -2.4, 1.8, false, redPaint);
-
-    // 2. Yellow (Left)
-    final yellowPaint = Paint()
-      ..color = const Color(0xFFFBBC05)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.square;
-    canvas.drawArc(rect, -3.8, 1.4, false, yellowPaint);
-
-    // 3. Green (Bottom)
-    final greenPaint = Paint()
-      ..color = const Color(0xFF34A853)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.square;
-    canvas.drawArc(rect, 0.7, 1.8, false, greenPaint);
-
-    // 4. Blue (Right)
-    final bluePaint = Paint()
-      ..color = const Color(0xFF4285F4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.square;
-    canvas.drawArc(rect, -0.6, 1.4, false, bluePaint);
-
-    // Horizontal bar of the G
-    final blueBarPaint = Paint()
-      ..color = const Color(0xFF4285F4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.square;
-
-    canvas.drawLine(
-      Offset(r, r),
-      Offset(w - 1.2, r),
-      blueBarPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

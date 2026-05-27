@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/widgets/app_svg_icons.dart';
 import '../../../theme/theme_extensions.dart';
 
 final _poppinsTitle = GoogleFonts.poppins(
@@ -50,10 +51,11 @@ class AuthHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(
-                Icons.school_rounded,
-                color: c.primary,
-                size: 28,
+              child: Center(
+                child: AppLogoSvgIcon(
+                  size: 32,
+                  color: c.primary,
+                ),
               ),
             ),
             const SizedBox(height: 16),

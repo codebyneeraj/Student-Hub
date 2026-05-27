@@ -117,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
           // Email
           AuthTextField(
             label: 'EMAIL ADDRESS',
-            hintText: 'neeraj.s@studenthub.edu',
+            hintText: 'Enter you email',
             prefixIcon: Icons.mail_outline_rounded,
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
