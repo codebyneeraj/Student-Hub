@@ -66,7 +66,7 @@ class _NextUpCardState extends State<NextUpCard>
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               child: child,
             ),
           ),
@@ -105,11 +105,16 @@ class _NextUpCardState extends State<NextUpCard>
                             size: 16,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            '10:00 AM \u2022 Room 214',
-                            style: AppTextStyles.bodyMd(
-                              color:
-                                  c.onPrimaryContainer.withValues(alpha: 0.9),
+                          Flexible(
+                            child: Text(
+                              '10:00 AM – 12:00 PM  •  Room 214',
+                              style: AppTextStyles.bodyMd(
+                                color:
+                                    c.onPrimaryContainer.withValues(alpha: 0.9),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.fade,
+                              softWrap: false,
                             ),
                           ),
                         ],
@@ -138,35 +143,7 @@ class _NextUpCardState extends State<NextUpCard>
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            // Progress bar
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Preparation Progress',
-                  style: AppTextStyles.labelLg(
-                    color: c.onPrimaryContainer,
-                  ),
-                ),
-                Text(
-                  '85%',
-                  style: AppTextStyles.labelLg(
-                    color: c.onPrimaryContainer,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: 0.85,
-                minHeight: 6,
-                backgroundColor: Colors.white.withValues(alpha: 0.2),
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            ),
+
           ],
         ),
       ),

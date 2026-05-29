@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Flutter dev screenshots
+flutter_*.png
+
+# Supabase local config
+/supabase/

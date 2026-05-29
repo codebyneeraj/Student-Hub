@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../theme/app_text_styles.dart';
 import '../../../theme/theme_extensions.dart';
 import '../../../core/widgets/bento_card.dart';
 
-final _playfairWatermark = GoogleFonts.playfairDisplay(
-  fontSize: 130,
-  fontWeight: FontWeight.w700,
-  height: 1,
-);
-
-final _playfairQuote = GoogleFonts.playfairDisplay(
-  fontSize: 22,
+const _playfairQuote = TextStyle(
+  fontFamily: 'PlayfairDisplay',
+  fontSize: 32,
   fontWeight: FontWeight.w700,
   fontStyle: FontStyle.italic,
-  height: 1.25,
+  height: 1.2,
+);
+
+const _playfairWatermark = TextStyle(
+  fontFamily: 'PlayfairDisplay',
+  fontSize: 160,
+  fontWeight: FontWeight.w700,
+  height: 1,
 );
 
 class MotivationCard extends StatelessWidget {
@@ -24,14 +25,15 @@ class MotivationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return BentoCard(
-      height: 170,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 14),
+      borderRadius: 28,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           // Watermark quote icon
           Positioned(
-            top: -24,
-            left: -10,
+            top: -32,
+            left: -12,
             child: Text(
               '\u201c',
               style: _playfairWatermark.copyWith(
@@ -42,36 +44,41 @@ class MotivationCard extends StatelessWidget {
           // Content
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'DAILY MOTIVATION',
-                style: AppTextStyles.labelLg(
-                  color: c.onSurfaceVariant,
-                ).copyWith(letterSpacing: 1.2),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Text(
-                  '\u201cThe secret of getting ahead is getting started.\u201d',
-                  style: _playfairQuote.copyWith(
-                    color: c.onSurface,
-                  ),
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: c.onSurfaceVariant.withValues(alpha: 0.7),
+                  letterSpacing: 0.6,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              Text(
+                '\u201cThe secret of getting ahead is getting started.\u201d',
+                style: _playfairQuote.copyWith(
+                  color: c.onSurface,
+                ),
+              ),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   Container(
-                    width: 28,
+                    width: 32,
                     height: 1,
                     color: c.outlineVariant,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     'Mark Twain',
-                    style: AppTextStyles.bodyMd(
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      fontStyle: FontStyle.italic,
                       color: c.onSurfaceVariant,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    ),
                   ),
                 ],
               ),
@@ -82,3 +89,4 @@ class MotivationCard extends StatelessWidget {
     );
   }
 }
+
