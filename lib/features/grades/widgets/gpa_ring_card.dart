@@ -98,7 +98,7 @@ class _GpaRingCardState extends State<GpaRingCard>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          (widget.gpa * math.max(0.0, math.min(1.0, _anim.value))).toStringAsFixed(1),
+                          (widget.gpa * math.max(0.0, math.min(1.0, _anim.value))).toStringAsFixed(2),
                           style: AppTextStyles.display(
                               color: c.onSurface),
                         ),

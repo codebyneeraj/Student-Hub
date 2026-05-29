@@ -5,7 +5,12 @@ import '../../../theme/theme_extensions.dart';
 /// The Google + Apple social login buttons row shown at the bottom of
 /// both login and signup form cards.
 class SocialLoginRow extends StatelessWidget {
-  const SocialLoginRow({super.key});
+  final VoidCallback onGoogleTap;
+
+  const SocialLoginRow({
+    super.key,
+    required this.onGoogleTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,19 +21,7 @@ class SocialLoginRow extends StatelessWidget {
           child: _SocialButton(
             icon: const GoogleSvgIcon(size: 22),
             label: 'Google',
-            onTap: () {},
-          ),
-        ),
-        const SizedBox(width: 12),
-        // Apple button
-        Expanded(
-          child: _SocialButton(
-            icon: AppleSvgIcon(
-              size: 22,
-              color: context.isDark ? Colors.white : Colors.black,
-            ),
-            label: 'Apple',
-            onTap: () {},
+            onTap: onGoogleTap,
           ),
         ),
       ],
