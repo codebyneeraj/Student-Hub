@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'core/services/supabase_config.dart';
+import 'core/services/supabase_service.dart';
+import 'app_shell.dart';
 import 'features/auth/login_screen.dart';
+import 'features/auth/academic_onboarding_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_provider.dart';
-
-import 'package:google_fonts/google_fonts.dart';
 
 late final ThemeProvider themeProvider;
 
@@ -16,6 +21,13 @@ void main() async {
   ]);
   GoogleFonts.config.allowRuntimeFetching = false;
   themeProvider = await ThemeProvider.init();
+
+  // Initialize Supabase
+  await Supabase.initialize(
+    url: SupabaseConfig.url,
+    anonKey: SupabaseConfig.anonKey,
+  );
+
   runApp(const StudentHubApp());
 }
 
@@ -27,7 +39,6 @@ class StudentHubApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeProvider,
       builder: (context, themeMode, _) {
-        // Resolve actual brightness so we can set status bar icons
         final isDark = themeMode == ThemeMode.dark ||
             (themeMode == ThemeMode.system &&
                 WidgetsBinding.instance.platformDispatcher.platformBrightness ==
@@ -58,8 +69,45 @@ class StudentHubApp extends StatelessWidget {
                 child: child!,
               );
             },
-            home: const LoginScreen(),
+            home: const AuthGatekeeper(),
           ),
+        );
+      },
+    );
+  }
+}
+
+class AuthGatekeeper extends StatelessWidget {
+  const AuthGatekeeper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<AuthState>(
+      stream: SupabaseService.instance.authStateChanges,
+      builder: (context, snapshot) {
+        final session = SupabaseService.instance.client.auth.currentSession;
+        if (session == null) {
+          return const LoginScreen();
+        }
+
+        return FutureBuilder<Map<String, dynamic>?>(
+          future: SupabaseService.instance.getProfile(session.user.id),
+          builder: (context, profileSnapshot) {
+            if (profileSnapshot.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            }
+
+            final profile = profileSnapshot.data;
+            if (profile == null || profile['roll_number'] == null) {
+              return AcademicOnboardingScreen(userId: session.user.id);
+            }
+
+            return const AppShell();
+          },
         );
       },
     );

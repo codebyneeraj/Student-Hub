@@ -3,40 +3,49 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../theme/theme_extensions.dart';
 
-class SubjectScore {
-  final String label;
-  final int score;
-  final int maxScore;
-  SubjectScore({required this.label, required this.score, required this.maxScore});
-  double get fraction => maxScore == 0 ? 0.0 : score / maxScore;
+class SubjectComponentData {
+  final String name; // e.g. 'Theory Component' or 'Practical Component'
+  final int credits;
+  final String letterGrade;
+  final int points;
+  final String code;
+
+  const SubjectComponentData({
+    required this.name,
+    required this.credits,
+    required this.letterGrade,
+    required this.points,
+    required this.code,
+  });
 }
 
-class SubjectData {
+class SubjectCardData {
+  final String name; // Base subject name e.g. 'Applied Chemistry'
+  final String code; // e.g. 'ASC X01'
   final IconData icon;
   final Color iconColor;
   final Color iconBg;
-  final String name;
-  final String code;
-  final int totalScore;
-  final int maxTotal;
-  final List<SubjectScore> breakdown;
+  final int totalCredits;
+  final List<SubjectComponentData> components;
 
-  SubjectData({
+  const SubjectCardData({
+    required this.name,
+    required this.code,
     required this.icon,
     required this.iconColor,
     required this.iconBg,
-    required this.name,
-    required this.code,
-    required this.totalScore,
-    required this.maxTotal,
-    required this.breakdown,
+    required this.totalCredits,
+    required this.components,
   });
 
-  double get percentage => maxTotal == 0 ? 0.0 : totalScore / maxTotal;
+  bool get isConsolidated => components.length > 1;
+
+  String get letterGrade => components.isNotEmpty ? components.first.letterGrade : '-';
+  int get points => components.isNotEmpty ? components.first.points : 0;
 }
 
 class SubjectAccordion extends StatefulWidget {
-  final SubjectData data;
+  final SubjectCardData data;
   final bool initiallyExpanded;
 
   const SubjectAccordion({
@@ -53,7 +62,7 @@ class _SubjectAccordionState extends State<SubjectAccordion>
     with TickerProviderStateMixin {
   late bool _expanded;
 
-  // Accordion open/close controller
+  // Accordion open/close controllers
   late final AnimationController _expandCtrl;
   late final Animation<double> _expandAnim;
   late final Animation<double> _chevronAnim;
@@ -86,7 +95,7 @@ class _SubjectAccordionState extends State<SubjectAccordion>
       value: widget.initiallyExpanded ? 1.0 : 0.0,
     );
 
-    if (widget.initiallyExpanded) {
+    if (widget.initiallyExpanded && widget.data.isConsolidated) {
       _contentCtrl.forward();
     }
   }
@@ -99,6 +108,8 @@ class _SubjectAccordionState extends State<SubjectAccordion>
   }
 
   void _toggle() {
+    if (!widget.data.isConsolidated) return;
+
     final expanding = !_expanded;
     setState(() => _expanded = expanding);
 
@@ -125,245 +136,255 @@ class _SubjectAccordionState extends State<SubjectAccordion>
     }
   }
 
-  Color _gradeColor(BuildContext context, double pct) {
+  Color _gradeColor(BuildContext context, String grade) {
     final c = context.colors;
-    if (pct >= 0.9) return const Color(0xFF22C55E); // green
-    if (pct >= 0.75) return c.primary;              // brand violet
-    if (pct >= 0.6) return const Color(0xFFF59E0B); // amber
-    return const Color(0xFFEF4444);                 // red
+    final g = grade.toUpperCase().trim();
+    if (g == '-' || g.isEmpty) return c.outline;               // Muted grey for unpublished grades
+    if (g == 'O' || g == 'A+') return const Color(0xFF22C55E); // Premium emerald green
+    if (g == 'A' || g == 'B+') return c.primary;              // Adaptive brand violet
+    if (g == 'B' || g == 'C+') return const Color(0xFFF59E0B); // Amber
+    if (g == 'C' || g == 'D') return const Color(0xFFEF4444);  // Orange-red
+    return c.error;                                            // Red/Muted
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final pct = widget.data.percentage;
-    final gradeColor = _gradeColor(context, pct);
+    final isConsolidated = widget.data.isConsolidated;
 
-    return AnimatedBuilder(
-      animation: _expandCtrl,
-      builder: (context, child) {
-        return Material(
-          color: c.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(20),
-          clipBehavior: Clip.antiAlias,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: _expanded
-                    ? c.primary.withValues(alpha: 0.35)
-                    : c.outlineVariant.withValues(alpha: 0.5),
-                width: _expanded ? 1.5 : 1.0,
-              ),
-            ),
-            child: Column(
+    // Outer card container
+    Widget cardContent = Container(
+      decoration: BoxDecoration(
+        color: c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: _expanded && isConsolidated
+              ? c.primary.withValues(alpha: 0.35)
+              : c.outlineVariant.withValues(alpha: 0.5),
+          width: _expanded && isConsolidated ? 1.5 : 1.0,
+        ),
+      ),
+      child: Column(
+        children: [
+          // ─── Card Header ───
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
               children: [
-                // ─── Header ───
-                InkWell(
-                  onTap: _toggle,
-                  splashColor: c.primary.withValues(alpha: 0.06),
-                  highlightColor: c.primary.withValues(alpha: 0.04),
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        // Animated icon bg that brightens when expanded
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: _expanded
-                                ? widget.data.iconColor.withValues(alpha: 0.18)
-                                : widget.data.iconBg,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            widget.data.icon,
-                            color: widget.data.iconColor,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        // Name & code
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.data.name,
-                                style: AppTextStyles.bodyLg(color: c.onSurface)
-                                    .copyWith(fontWeight: FontWeight.w700),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                widget.data.code,
-                                style: AppTextStyles.labelLg(
-                                    color: c.onSurfaceVariant),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Score
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${widget.data.totalScore}',
-                                style: AppTextStyles.headlineMd(
-                                    color: gradeColor),
-                              ),
-                              TextSpan(
-                                text: '/${widget.data.maxTotal}',
-                                style: AppTextStyles.bodyMd(
-                                        color: c.onSurfaceVariant)
-                                    .copyWith(fontWeight: FontWeight.w500),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // Chevron
-                        RotationTransition(
-                          turns: _chevronAnim,
-                          child: Icon(
-                            Icons.expand_more_rounded,
-                            color: _expanded ? c.primary : c.onSurfaceVariant,
-                            size: 22,
-                          ),
-                        ),
-                      ],
-                    ),
+                // Animated icon bg that brightens when expanded
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: _expanded && isConsolidated
+                        ? widget.data.iconColor.withValues(alpha: 0.18)
+                        : widget.data.iconBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    widget.data.icon,
+                    color: widget.data.iconColor,
+                    size: 22,
                   ),
                 ),
-
-                // ─── Expandable content ───
-                SizeTransition(
-                  sizeFactor: _expandAnim,
-                  alignment: Alignment.topCenter,
+                const SizedBox(width: 14),
+                // Subject Name, Code & Credits
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Thin gradient separator
-                      Container(
-                        height: 1,
-                        margin: const EdgeInsets.symmetric(horizontal: 18),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.transparent,
-                              c.primary.withValues(alpha: 0.25),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
+                      Text(
+                        widget.data.name,
+                        style: AppTextStyles.bodyLg(color: c.onSurface)
+                            .copyWith(fontWeight: FontWeight.w700),
                       ),
-                      Padding(
-                        padding:
-                            const EdgeInsets.fromLTRB(18, 16, 18, 18),
-                        child: Column(
-                          children: List.generate(
-                            widget.data.breakdown.length,
-                            (i) {
-                              // Stagger: each row starts 60ms after previous
-                              final rowDelay = i * 60.0 / 1000.0;
-                              final rowAnim = CurvedAnimation(
-                                parent: _contentCtrl,
-                                curve: Interval(
-                                  rowDelay,
-                                  math.min(1.0, rowDelay + 0.6),
-                                  curve: Curves.easeOutCubic,
-                                ),
-                              );
-                              return FadeTransition(
-                                opacity: rowAnim,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 0.25),
-                                    end: Offset.zero,
-                                  ).animate(rowAnim),
-                                  child: _ScoreRow(
-                                    score: widget.data.breakdown[i],
-                                    animationProgress: rowAnim,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${widget.data.code}  ·  ${widget.data.totalCredits} Cr',
+                        style: AppTextStyles.labelLg(color: c.onSurfaceVariant),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
+
+                // Right Side Actions (Grade display vs Chevron dropdown toggle)
+                if (isConsolidated) ...[
+                  // Chevron toggle button (Consolidated)
+                  RotationTransition(
+                    turns: _chevronAnim,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: _expanded
+                            ? c.primary.withValues(alpha: 0.08)
+                            : Colors.transparent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.expand_more_rounded,
+                        color: _expanded ? c.primary : c.onSurfaceVariant,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  // Grade & Pointer details directly in header (Single Component)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.data.letterGrade == '-' || widget.data.letterGrade.isEmpty
+                            ? '—'
+                            : widget.data.letterGrade,
+                        style: AppTextStyles.headlineMd(
+                          color: _gradeColor(context, widget.data.letterGrade),
+                        ).copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        widget.data.letterGrade == '-' || widget.data.letterGrade.isEmpty
+                            ? 'Pending'
+                            : '${widget.data.points} Pnt',
+                        style: AppTextStyles.labelLg(color: c.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-        );
-      },
-    );
-  }
-}
 
-class _ScoreRow extends StatelessWidget {
-  final SubjectScore score;
-  final Animation<double> animationProgress;
-
-  const _ScoreRow({required this.score, required this.animationProgress});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  score.label,
-                  style: AppTextStyles.bodyMd(color: c.onSurface)
-                      .copyWith(fontWeight: FontWeight.w500),
-                ),
-              ),
-              AnimatedBuilder(
-                animation: animationProgress,
-                builder: (_, __) {
-                  final displayScore =
-                      (score.score * animationProgress.value).round();
-                  return Text(
-                    '$displayScore / ${score.maxScore}',
-                    style: AppTextStyles.bodyMd(color: c.onSurface)
-                        .copyWith(fontWeight: FontWeight.w700),
-                  );
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          AnimatedBuilder(
-            animation: animationProgress,
-            builder: (_, __) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: score.fraction * animationProgress.value,
-                  minHeight: 5,
-                  backgroundColor:
-                      c.outlineVariant.withValues(alpha: 0.3),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    score.fraction >= 0.85
-                        ? const Color(0xFF22C55E)
-                        : score.fraction >= 0.6
-                            ? c.primary
-                            : const Color(0xFFF59E0B),
+          // ─── Expandable Dropdown (Consolidated Theory/Practical only) ───
+          if (isConsolidated)
+            SizeTransition(
+              sizeFactor: _expandAnim,
+              alignment: Alignment.topCenter,
+              child: Column(
+                children: [
+                  // Thin decorative gradient separator
+                  Container(
+                    height: 1,
+                    margin: const EdgeInsets.symmetric(horizontal: 18),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          c.primary.withValues(alpha: 0.25),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                    child: Column(
+                      children: List.generate(
+                        widget.data.components.length,
+                        (i) {
+                          final comp = widget.data.components[i];
+                          // Stagger animation delay: each row fades in 60ms after the previous
+                          final rowDelay = i * 60.0 / 1000.0;
+                          final rowAnim = CurvedAnimation(
+                            parent: _contentCtrl,
+                            curve: Interval(
+                              rowDelay,
+                              math.min(1.0, rowDelay + 0.6),
+                              curve: Curves.easeOutCubic,
+                            ),
+                          );
+
+                          return FadeTransition(
+                            opacity: rowAnim,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 0.15),
+                                end: Offset.zero,
+                              ).animate(rowAnim),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Row(
+                                  children: [
+                                    // Component label & credits
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            comp.name,
+                                            style: AppTextStyles.bodyMd(
+                                                    color: c.onSurface)
+                                                .copyWith(
+                                                    fontWeight: FontWeight.w600),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${comp.code}  ·  ${comp.credits} Cr',
+                                            style: AppTextStyles.labelLg(
+                                                color: c.onSurfaceVariant),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Component Grade & Points
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          comp.letterGrade == '-' || comp.letterGrade.isEmpty
+                                              ? '—'
+                                              : comp.letterGrade,
+                                          style: AppTextStyles.bodyLg(
+                                            color: _gradeColor(
+                                                context, comp.letterGrade),
+                                          ).copyWith(fontWeight: FontWeight.w800),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          comp.letterGrade == '-' || comp.letterGrade.isEmpty
+                                              ? 'Pending'
+                                              : '${comp.points} Pnt',
+                                          style: AppTextStyles.labelLg(
+                                              color: c.onSurfaceVariant),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
+
+    // Apply InkWell interactive wrapper only if consolidated/expandable
+    if (isConsolidated) {
+      return Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _toggle,
+          splashColor: c.primary.withValues(alpha: 0.06),
+          highlightColor: c.primary.withValues(alpha: 0.04),
+          child: cardContent,
+        ),
+      );
+    }
+
+    return cardContent;
   }
 }

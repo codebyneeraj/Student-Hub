@@ -3,15 +3,18 @@ import '../../../theme/app_text_styles.dart';
 import '../../../theme/theme_extensions.dart';
 
 class TaskItem {
+  final String id;
   final String title;
   final String badge;
   final TaskBadgeStyle badgeStyle;
-  bool checked = false;
+  bool checked;
 
   TaskItem({
+    required this.id,
     required this.title,
     required this.badge,
     required this.badgeStyle,
+    this.checked = false,
   });
 }
 
@@ -19,12 +22,16 @@ enum TaskBadgeStyle { error, primary, neutral }
 
 class TaskList extends StatefulWidget {
   final List<TaskItem> tasks;
-  final VoidCallback onChanged;
+  final Function(TaskItem) onToggled;
+  final Function(TaskItem) onDeleted;
+  final Function(String title, String badge, TaskBadgeStyle style) onAdded;
 
   const TaskList({
     super.key,
     required this.tasks,
-    required this.onChanged,
+    required this.onToggled,
+    required this.onDeleted,
+    required this.onAdded,
   });
 
   @override
@@ -162,16 +169,7 @@ class _TaskListState extends State<TaskList> {
                   onPressed: () {
                     final title = titleController.text.trim();
                     if (title.isNotEmpty) {
-                      setState(() {
-                        widget.tasks.add(
-                          TaskItem(
-                            title: title,
-                            badge: selectedBadge,
-                            badgeStyle: selectedStyle,
-                          ),
-                        );
-                      });
-                      widget.onChanged();
+                      widget.onAdded(title, selectedBadge, selectedStyle);
                       Navigator.pop(context);
                     }
                   },
@@ -236,15 +234,40 @@ class _TaskListState extends State<TaskList> {
           style: AppTextStyles.headlineMd(color: c.onSurface),
         ),
         const SizedBox(height: 12),
-        // Task rows
+        if (widget.tasks.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'No tasks scheduled! Add some below.',
+                style: AppTextStyles.bodyMd(color: c.onSurfaceVariant),
+              ),
+            ),
+          ),
+        // Task rows with Swipe-to-delete Dismissible support
         ...List.generate(widget.tasks.length, (i) {
           final task = widget.tasks[i];
-          return _TaskRow(
-            task: task,
-            onChanged: (val) {
-              setState(() => task.checked = val ?? false);
-              widget.onChanged();
-            },
+          return Dismissible(
+            key: Key(task.id),
+            direction: DismissDirection.endToStart,
+            background: Container(
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 20),
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: c.error.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(Icons.delete_sweep_rounded, color: c.error, size: 24),
+            ),
+            onDismissed: (_) => widget.onDeleted(task),
+            child: _TaskRow(
+              task: task,
+              onChanged: (val) {
+                setState(() => task.checked = val ?? false);
+                widget.onToggled(task);
+              },
+            ),
           );
         }),
         const SizedBox(height: 8),
@@ -268,19 +291,21 @@ class _TaskRow extends StatelessWidget {
     final c = context.colors;
     final extra = context.extraColors;
 
-    // Resolve badge colors based on style
     Color badgeBg;
     Color badgeText;
     switch (task.badgeStyle) {
       case TaskBadgeStyle.error:
         badgeBg = c.errorContainer;
         badgeText = c.onErrorContainer;
+        break;
       case TaskBadgeStyle.primary:
         badgeBg = extra.primaryFixed;
         badgeText = extra.onPrimaryFixed;
+        break;
       case TaskBadgeStyle.neutral:
         badgeBg = c.surfaceContainerHigh;
         badgeText = c.onSurfaceVariant;
+        break;
     }
 
     return Padding(
@@ -302,7 +327,7 @@ class _TaskRow extends StatelessWidget {
                 onTap: () => onChanged(!task.checked),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.all(4), // Enlarges the tap target to 36x36 for excellent responsiveness
+                  padding: const EdgeInsets.all(4),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     width: 28,

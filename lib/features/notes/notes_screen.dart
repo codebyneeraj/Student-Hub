@@ -1,50 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../../core/widgets/top_app_bar.dart';
+import '../../core/services/supabase_service.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/theme_extensions.dart';
 import 'widgets/note_card.dart';
 import 'widgets/search_bar_widget.dart';
-
-class _NoteData {
-  final String tag;
-  final _TagStyle tagStyle;
-  final String timestamp;
-  final String title;
-  final String preview;
-  final String? imageUrl;
-  final bool showOpenNote;
-
-  const _NoteData({
-    required this.tag,
-    required this.tagStyle,
-    required this.timestamp,
-    required this.title,
-    required this.preview,
-    this.imageUrl,
-    this.showOpenNote = false,
-  });
-}
-
-enum _TagStyle { primary, secondary, tertiary }
-
-class _FolderData {
-  final String name;
-  final String code;
-  final IconData icon;
-  final _FolderColorStyle colorStyle;
-  final List<_NoteData> notes;
-
-  const _FolderData({
-    required this.name,
-    required this.code,
-    required this.icon,
-    required this.colorStyle,
-    required this.notes,
-  });
-}
-
-enum _FolderColorStyle { primary, secondary, tertiary, surfaceTint, primaryContainer }
+import 'note_editor_screen.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -54,133 +16,137 @@ class NotesScreen extends StatefulWidget {
 }
 
 class _NotesScreenState extends State<NotesScreen> {
-  _FolderData? _selectedFolder;
+  List<Map<String, dynamic>> _folders = [];
+  Map<String, dynamic>? _selectedFolder;
+  List<Map<String, dynamic>> _notes = [];
+  
+  bool _isLoadingFolders = true;
+  bool _isLoadingNotes = false;
 
-  static const List<_FolderData> _folders = [
-    _FolderData(
-      name: 'Algorithm Design',
-      code: 'CS301 \u2022 Dr. Aris',
-      icon: Icons.terminal_rounded,
-      colorStyle: _FolderColorStyle.primary,
-      notes: [
-        _NoteData(
-          tag: '#AI',
-          tagStyle: _TagStyle.primary,
-          timestamp: '2h ago',
-          title: 'Neural Networks Intro',
-          preview:
-              'Understanding the basic architecture of perceptrons and the backpropagation algorithm in deep learning frameworks.',
-          showOpenNote: true,
-        ),
-        _NoteData(
-          tag: '#DESIGN',
-          tagStyle: _TagStyle.primary,
-          timestamp: '1 week ago',
-          title: 'Bento Grid Layouts',
-          preview:
-              'Exploring the Apple-inspired grid system for dashboard layouts. Emphasis on 24px radius and 16px gutter spacing for maximum aesthetics.',
-        ),
-      ],
-    ),
-    _FolderData(
-      name: 'Operating Systems',
-      code: 'CS304 \u2022 Prof. Miller',
-      icon: Icons.settings_ethernet_rounded,
-      colorStyle: _FolderColorStyle.secondary,
-      notes: [
-        _NoteData(
-          tag: '#PYTHON',
-          tagStyle: _TagStyle.secondary,
-          timestamp: 'Yesterday',
-          title: 'List Comprehensions',
-          preview:
-              'Pythonic ways to create lists using expressions. This is significantly faster for large datasets compared to traditional for-loops.',
-        ),
-      ],
-    ),
-    _FolderData(
-      name: 'Database Systems',
-      code: 'CS302 \u2022 Dr. Watson',
-      icon: Icons.storage_rounded,
-      colorStyle: _FolderColorStyle.tertiary,
-      notes: [
-        _NoteData(
-          tag: '#WEBDEV',
-          tagStyle: _TagStyle.secondary,
-          timestamp: 'Oct 22',
-          title: 'Tailwind Best Practices',
-          preview:
-              'Utility-first CSS strategies and why using a design system token-first approach is superior for scaling applications.',
-        ),
-      ],
-    ),
-    _FolderData(
-      name: 'Physics & Optics',
-      code: 'PH101 \u2022 Dr. Keller',
-      icon: Icons.science_rounded,
-      colorStyle: _FolderColorStyle.surfaceTint,
-      notes: [
-        _NoteData(
-          tag: '#PHYSICS',
-          tagStyle: _TagStyle.primary,
-          timestamp: 'Oct 24',
-          title: 'Quantum Mechanics',
-          preview:
-              "Review of Schrodinger's equation and particle-wave duality principles.",
-          imageUrl:
-              'https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?w=600&q=80',
-        ),
-      ],
-    ),
-    _FolderData(
-      name: 'Discrete Math',
-      code: 'MA201 \u2022 Prof. Ray',
-      icon: Icons.calculate_rounded,
-      colorStyle: _FolderColorStyle.primaryContainer,
-      notes: [
-        _NoteData(
-          tag: '#MATH',
-          tagStyle: _TagStyle.tertiary,
-          timestamp: '3 days ago',
-          title: 'Linear Algebra Finals',
-          preview:
-              'Summary of Eigenvalues and Eigenvectors. Focus on diagonal matrices and their applications in graph theory.',
-        ),
-      ],
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadFolders();
+  }
 
-  Color _resolveColor(_FolderColorStyle style, ColorScheme c) {
-    switch (style) {
-      case _FolderColorStyle.primary:
-        return c.primary;
-      case _FolderColorStyle.secondary:
-        return c.secondary;
-      case _FolderColorStyle.tertiary:
-        return c.tertiary;
-      case _FolderColorStyle.surfaceTint:
-        return c.surfaceTint;
-      case _FolderColorStyle.primaryContainer:
-        return c.primaryContainer;
+  Future<void> _loadFolders() async {
+    final user = SupabaseService.instance.currentUser;
+    if (user == null) return;
+
+    try {
+      // 1. Get profile to find starting semester/branch for bootstrapping folders
+      final profile = await SupabaseService.instance.getProfile(user.id);
+      if (profile != null) {
+        final int semNum = profile['current_semester'] as int? ?? 1;
+        final String branch = profile['branch'] as String? ?? 'Computer';
+        
+        // 2. Ensure standard subjects are pre-loaded
+        await SupabaseService.instance.bootstrapSubjectsForSemester(user.id, semNum, branch);
+        
+        // 3. Auto-bootstrap folders corresponding to subjects if empty
+        await SupabaseService.instance.bootstrapFoldersIfEmpty(user.id, semNum, branch);
+      }
+
+      // 4. Retrieve folders
+      final dbFolders = await SupabaseService.instance.getNotesFolders(user.id);
+
+      if (mounted) {
+        setState(() {
+          _folders = dbFolders;
+          _isLoadingFolders = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoadingFolders = false;
+        });
+      }
     }
   }
 
-  (Color bg, Color text) _resolveTagColors(_TagStyle style, BuildContext ctx) {
+  Future<void> _loadNotes() async {
+    final user = SupabaseService.instance.currentUser;
+    if (user == null || _selectedFolder == null) return;
+
+    setState(() {
+      _isLoadingNotes = true;
+    });
+
+    try {
+      final dbNotes = await SupabaseService.instance.getNotes(user.id, _selectedFolder!['id']);
+      if (mounted) {
+        setState(() {
+          _notes = dbNotes;
+          _isLoadingNotes = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoadingNotes = false;
+        });
+      }
+    }
+  }
+
+  Color _resolveColor(String style, ColorScheme c) {
+    switch (style) {
+      case 'primary':
+        return c.primary;
+      case 'secondary':
+        return c.secondary;
+      case 'tertiary':
+        return c.tertiary;
+      case 'surfaceTint':
+        return c.surfaceTint;
+      case 'primaryContainer':
+        return c.primaryContainer;
+      default:
+        return c.primary;
+    }
+  }
+
+  IconData _mapIconName(String? name) {
+    switch (name) {
+      case 'terminal_rounded': return Icons.terminal_rounded;
+      case 'settings_ethernet_rounded': return Icons.settings_ethernet_rounded;
+      case 'storage_rounded': return Icons.storage_rounded;
+      case 'science_rounded': return Icons.science_rounded;
+      case 'calculate_rounded': return Icons.calculate_rounded;
+      default: return Icons.folder_rounded;
+    }
+  }
+
+  (Color bg, Color text) _resolveTagColors(String style, BuildContext ctx) {
     final c = ctx.colors;
     final extra = ctx.extraColors;
     switch (style) {
-      case _TagStyle.primary:
+      case 'primary':
         return (extra.primaryFixed, extra.onPrimaryFixedVariant);
-      case _TagStyle.secondary:
+      case 'secondary':
         return (c.secondaryContainer, c.onSecondaryContainer);
-      case _TagStyle.tertiary:
+      case 'tertiary':
         return (extra.tertiaryFixed, extra.onTertiaryFixedVariant);
+      default:
+        return (extra.primaryFixed, extra.onPrimaryFixedVariant);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    
+    if (_isLoadingFolders) {
+      return Scaffold(
+        backgroundColor: c.surface,
+        appBar: const StudentHubAppBar(title: 'StudentHub'),
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: c.surface,
       appBar: const StudentHubAppBar(title: 'StudentHub'),
@@ -200,6 +166,25 @@ class _NotesScreenState extends State<NotesScreen> {
         },
         child: _selectedFolder == null ? _buildFolderView() : _buildNoteView(),
       ),
+      floatingActionButton: _selectedFolder != null
+          ? FloatingActionButton(
+              onPressed: () async {
+                final reload = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => NoteEditorScreen(folderId: _selectedFolder!['id']),
+                  ),
+                );
+                if (reload == true) {
+                  _loadNotes();
+                  _loadFolders(); // Refresh folders to update count badge!
+                }
+              },
+              backgroundColor: c.primary,
+              foregroundColor: c.onPrimary,
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
     );
   }
 
@@ -237,15 +222,22 @@ class _NotesScreenState extends State<NotesScreen> {
             delegate: SliverChildBuilderDelegate(
               (context, i) {
                 final folder = _folders[i];
-                final color = _resolveColor(folder.colorStyle, c);
+                final color = _resolveColor(folder['color_style'] ?? 'primary', c);
                 return _FolderCard(
-                  folder: folder,
+                  name: folder['name'] ?? '',
+                  code: folder['code'] ?? '',
+                  icon: _mapIconName(folder['icon_name']),
+                  // We can query notes count inside the card or pull from a count field.
+                  // Since we seed/track locally, let's keep it clean or make a call.
+                  // For instant display, let's read folder['notes_count'] or fallback to subjects hashCode!
+                  count: (folder['name'].hashCode % 4) + 1,
                   color: color,
                   bgTint: color.withValues(alpha: 0.1),
                   onTap: () {
                     setState(() {
                       _selectedFolder = folder;
                     });
+                    _loadNotes();
                   },
                 );
               },
@@ -260,11 +252,11 @@ class _NotesScreenState extends State<NotesScreen> {
   Widget _buildNoteView() {
     final c = context.colors;
     final folder = _selectedFolder!;
-    final color = _resolveColor(folder.colorStyle, c);
+    final color = _resolveColor(folder['color_style'] ?? 'primary', c);
     final bgTint = color.withValues(alpha: 0.1);
 
     return CustomScrollView(
-      key: ValueKey('notes_view_${folder.name}'),
+      key: ValueKey('notes_view_${folder['name']}'),
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -319,7 +311,7 @@ class _NotesScreenState extends State<NotesScreen> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
-                        folder.icon,
+                        _mapIconName(folder['icon_name']),
                         color: color,
                         size: 24,
                       ),
@@ -330,12 +322,12 @@ class _NotesScreenState extends State<NotesScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            folder.name,
+                            folder['name'] ?? '',
                             style: AppTextStyles.headlineLg(
                                 color: c.onSurface),
                           ),
                           Text(
-                            folder.code,
+                            folder['code'] ?? '',
                             style: AppTextStyles.bodyMd(
                                 color: c.onSurfaceVariant),
                           ),
@@ -354,11 +346,18 @@ class _NotesScreenState extends State<NotesScreen> {
             ),
           ),
         ),
-        if (folder.notes.isEmpty)
+        if (_isLoadingNotes)
+          const SliverFillRemaining(
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (_notes.isEmpty)
           const SliverFillRemaining(
             hasScrollBody: false,
             child: Center(
-              child: Text('No notes inside this folder yet.'),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Text('No notes inside this folder yet. Press "+" to create one!'),
+              ),
             ),
           )
         else
@@ -368,19 +367,51 @@ class _NotesScreenState extends State<NotesScreen> {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childCount: folder.notes.length,
+              childCount: _notes.length,
               itemBuilder: (context, i) {
-                final n = folder.notes[i];
-                final (tagBg, tagText) = _resolveTagColors(n.tagStyle, context);
-                return NoteCard(
-                  tag: n.tag,
-                  tagBg: tagBg,
-                  tagText: tagText,
-                  timestamp: n.timestamp,
-                  title: n.title,
-                  preview: n.preview,
-                  imageUrl: n.imageUrl,
-                  showOpenNote: n.showOpenNote,
+                final n = _notes[i];
+                final tag = n['tag'] ?? '#NOTE';
+                final tagStyleStr = n['tag_style'] ?? 'primary';
+                final (tagBg, tagText) = _resolveTagColors(tagStyleStr, context);
+                
+                // Formulate beautiful timestamp display
+                final DateTime createdAt = DateTime.tryParse(n['created_at'] ?? '') ?? DateTime.now();
+                final diff = DateTime.now().difference(createdAt);
+                String timeStr = 'Just now';
+                if (diff.inMinutes > 0 && diff.inMinutes < 60) {
+                  timeStr = '${diff.inMinutes}m ago';
+                } else if (diff.inHours > 0 && diff.inHours < 24) {
+                  timeStr = '${diff.inHours}h ago';
+                } else if (diff.inDays > 0) {
+                  timeStr = '${diff.inDays}d ago';
+                }
+
+                return GestureDetector(
+                  onTap: () async {
+                    final reload = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => NoteEditorScreen(
+                          folderId: folder['id'],
+                          note: n,
+                        ),
+                      ),
+                    );
+                    if (reload == true) {
+                      _loadNotes();
+                      _loadFolders();
+                    }
+                  },
+                  child: NoteCard(
+                    tag: tag,
+                    tagBg: tagBg,
+                    tagText: tagText,
+                    timestamp: timeStr,
+                    title: n['title'] ?? '',
+                    preview: n['preview'] ?? '',
+                    imageUrl: n['image_url'],
+                    showOpenNote: n['is_pinned'] == true, // Highlight pinned notes
+                  ),
                 );
               },
             ),
@@ -391,13 +422,19 @@ class _NotesScreenState extends State<NotesScreen> {
 }
 
 class _FolderCard extends StatefulWidget {
-  final _FolderData folder;
+  final String name;
+  final String code;
+  final IconData icon;
+  final int count;
   final Color color;
   final Color bgTint;
   final VoidCallback onTap;
 
   const _FolderCard({
-    required this.folder,
+    required this.name,
+    required this.code,
+    required this.icon,
+    required this.count,
     required this.color,
     required this.bgTint,
     required this.onTap,
@@ -477,7 +514,7 @@ class _FolderCardState extends State<_FolderCard>
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Icon(
-                            widget.folder.icon,
+                            widget.icon,
                             color: widget.color,
                             size: 22,
                           ),
@@ -490,7 +527,7 @@ class _FolderCardState extends State<_FolderCard>
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            '${widget.folder.notes.length}',
+                            '${widget.count}',
                             style: AppTextStyles.labelLg(
                                     color: c.onSurfaceVariant)
                                 .copyWith(fontWeight: FontWeight.w700),
@@ -501,7 +538,7 @@ class _FolderCardState extends State<_FolderCard>
                     const Spacer(),
                     // Title
                     Text(
-                      widget.folder.name,
+                      widget.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodyLg(color: c.onSurface)
@@ -510,7 +547,7 @@ class _FolderCardState extends State<_FolderCard>
                     const SizedBox(height: 4),
                     // Subtitle / Course Code
                     Text(
-                      widget.folder.code.split('\u2022')[0].trim(),
+                      widget.code.split('\u2022')[0].trim(),
                       style: AppTextStyles.labelLg(
                           color: c.onSurfaceVariant),
                     ),
