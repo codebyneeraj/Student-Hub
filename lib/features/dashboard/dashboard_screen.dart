@@ -1,10 +1,8 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../../core/widgets/top_app_bar.dart';
 import '../../core/services/supabase_service.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/theme_extensions.dart';
-import '../notes/note_editor_screen.dart';
 import 'widgets/motivation_card.dart';
 import 'widgets/next_up_card.dart';
 import 'widgets/stat_card.dart';
@@ -23,8 +21,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _branch = '';
   double _cgpa = 0.0;
   bool _isLoading = true;
-  bool _isMenuOpen = false;
-  List<Map<String, dynamic>> _folders = [];
 
   @override
   void initState() {
@@ -115,14 +111,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         );
       }).toList();
 
-      // 4. Fetch folders for Quick Note option
-      final dbFolders = await SupabaseService.instance.getNotesFolders(user.id);
-
       if (mounted) {
         setState(() {
           _tasks = loadedTasks;
           _cgpa = computedCgpa;
-          _folders = dbFolders;
           _isLoading = false;
         });
       }
@@ -184,170 +176,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } catch (_) {}
   }
 
-  void _showNewCategoryDialog(BuildContext context) {
-    final c = context.colors;
-    final nameController = TextEditingController();
-    final codeController = TextEditingController();
-    String selectedStyle = 'primary';
-    
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              backgroundColor: c.surfaceContainerLow,
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-                side: BorderSide(
-                  color: c.outlineVariant.withValues(alpha: 0.3),
-                  width: 1,
-                ),
-              ),
-              title: Text(
-                'New Category',
-                style: AppTextStyles.headlineMd(color: c.onSurface),
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(
-                    controller: nameController,
-                    style: AppTextStyles.bodyLg(color: c.onSurface),
-                    decoration: InputDecoration(
-                      hintText: 'e.g. Mobile Development',
-                      hintStyle: AppTextStyles.bodyLg(color: c.onSurfaceVariant.withValues(alpha: 0.7)),
-                      filled: true,
-                      fillColor: c.surfaceContainerLowest,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: c.outlineVariant),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: c.outlineVariant.withValues(alpha: 0.5)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: c.primary, width: 1.5),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: codeController,
-                    style: AppTextStyles.bodyLg(color: c.onSurface),
-                    decoration: InputDecoration(
-                      hintText: 'Code e.g. CSE-402',
-                      hintStyle: AppTextStyles.bodyLg(color: c.onSurfaceVariant.withValues(alpha: 0.7)),
-                      filled: true,
-                      fillColor: c.surfaceContainerLowest,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: c.outlineVariant),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: c.outlineVariant.withValues(alpha: 0.5)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: c.primary, width: 1.5),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Color Accent',
-                    style: AppTextStyles.labelLg(color: c.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _buildColorChoice(context, 'primary', c.primary, selectedStyle == 'primary', () => setDialogState(() => selectedStyle = 'primary')),
-                      const SizedBox(width: 8),
-                      _buildColorChoice(context, 'secondary', c.secondary, selectedStyle == 'secondary', () => setDialogState(() => selectedStyle = 'secondary')),
-                      const SizedBox(width: 8),
-                      _buildColorChoice(context, 'tertiary', c.tertiary, selectedStyle == 'tertiary', () => setDialogState(() => selectedStyle = 'tertiary')),
-                    ],
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    'Cancel',
-                    style: AppTextStyles.bodyLg(color: c.onSurfaceVariant),
-                  ),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: c.primary,
-                    foregroundColor: c.onPrimary,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () async {
-                    final name = nameController.text.trim();
-                    final code = codeController.text.trim();
-                    if (name.isNotEmpty) {
-                      final navigator = Navigator.of(context);
-                      final user = SupabaseService.instance.currentUser;
-                      if (user != null) {
-                        try {
-                          await SupabaseService.instance.client.from('notes_folders').insert({
-                            'user_id': user.id,
-                            'name': name,
-                            'code': code.isNotEmpty ? '$code • General' : 'GEN • General',
-                            'icon_name': 'folder_rounded',
-                            'color_style': selectedStyle,
-                          });
-                          _loadDashboardData();
-                        } catch (_) {}
-                      }
-                      navigator.pop();
-                    }
-                  },
-                  child: Text(
-                    'Create',
-                    style: AppTextStyles.bodyLg(color: c.onPrimary).copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
 
-  Widget _buildColorChoice(BuildContext context, String style, Color color, bool isSelected, VoidCallback onTap) {
-    final c = context.colors;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: isSelected
-              ? Border.all(color: c.onSurface, width: 2.5)
-              : Border.all(color: Colors.transparent),
-        ),
-      ),
-    );
-  }
 
   void _showAddTaskDialog(BuildContext context) {
     final c = context.colors;
@@ -535,143 +364,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildFloatingActionButton(BuildContext context) {
     final c = context.colors;
     return FloatingActionButton(
-      onPressed: () {
-        setState(() {
-          _isMenuOpen = !_isMenuOpen;
-        });
-      },
+      onPressed: () => _showAddTaskDialog(context),
       backgroundColor: c.primary,
       foregroundColor: c.onPrimary,
       shape: const CircleBorder(),
-      child: AnimatedRotation(
-        turns: _isMenuOpen ? 0.375 : 0.0,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOutCubic,
-        child: const Icon(
-          Icons.add_rounded,
-          size: 28,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMenuOptions(BuildContext context) {
-    final c = context.colors;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        _buildMenuChip(
-          context: context,
-          label: 'Quick Note',
-          icon: Icons.edit_note_rounded,
-          isPrimary: false,
-          onTap: () async {
-            setState(() => _isMenuOpen = false);
-            if (_folders.isNotEmpty) {
-              final folderId = _folders.first['id'];
-              await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => NoteEditorScreen(folderId: folderId),
-                ),
-              );
-              _loadDashboardData();
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text('No subject folder found. Bootstrapping folders...'),
-                  backgroundColor: c.primary,
-                ),
-              );
-              final user = SupabaseService.instance.currentUser;
-              if (user != null) {
-                final profile = await SupabaseService.instance.getProfile(user.id);
-                if (profile != null) {
-                  final int semNum = profile['current_semester'] as int? ?? 1;
-                  final String branch = profile['branch'] as String? ?? 'Computer';
-                  await SupabaseService.instance.bootstrapFoldersIfEmpty(user.id, semNum, branch);
-                  _loadDashboardData();
-                }
-              }
-            }
-          },
-        ),
-        const SizedBox(height: 12),
-        _buildMenuChip(
-          context: context,
-          label: 'New Category',
-          icon: Icons.create_new_folder_rounded,
-          isPrimary: false,
-          onTap: () {
-            setState(() => _isMenuOpen = false);
-            _showNewCategoryDialog(context);
-          },
-        ),
-        const SizedBox(height: 12),
-        _buildMenuChip(
-          context: context,
-          label: 'New Task',
-          icon: Icons.task_alt_rounded,
-          isPrimary: true,
-          onTap: () {
-            setState(() => _isMenuOpen = false);
-            _showAddTaskDialog(context);
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMenuChip({
-    required BuildContext context,
-    required String label,
-    required IconData icon,
-    required bool isPrimary,
-    required VoidCallback onTap,
-  }) {
-    final c = context.colors;
-    final bg = isPrimary ? c.primary : c.surfaceContainerHigh;
-    final fg = isPrimary ? c.onPrimary : c.onSurface;
-    
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: fg,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                icon,
-                color: fg,
-                size: 20,
-              ),
-            ],
-          ),
-        ),
+      child: const Icon(
+        Icons.add_rounded,
+        size: 28,
       ),
     );
   }
@@ -684,7 +383,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     // Assume bottom nav bar is ~65px tall (standard)
     const bottomNavHeight = 65.0;
-    final fabBottom = bottomNavHeight + bottomPadding + 16.0;
+    final fabBottom = bottomNavHeight + bottomPadding + 6.0;
 
     return Stack(
       children: [
@@ -711,7 +410,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         snap: true,
                         expandedHeight: 60,
                         title: Text(
-                          'StudentHub',
+                           'StudentHub',
                           style: AppTextStyles.headlineLgMobile(color: c.primary),
                         ),
                         actions: const [
@@ -740,8 +439,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 Expanded(
                                   child: StatCard(
                                     icon: Icons.school_rounded,
-                                    iconColor: c.primary,
-                                    iconBg: c.primary.withValues(alpha: 0.1),
+                                    iconColor: c.onSurface,
+                                    iconBg: c.onSurfaceVariant.withValues(alpha: 0.08),
                                     label: 'CGPA',
                                     value: _cgpa > 0.0
                                         ? _cgpa.toStringAsFixed(2)
@@ -752,8 +451,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 Expanded(
                                   child: StatCard(
                                     icon: Icons.task_alt_rounded,
-                                    iconColor: c.secondary,
-                                    iconBg: c.secondary.withValues(alpha: 0.1),
+                                    iconColor: c.onSurface,
+                                    iconBg: c.onSurfaceVariant.withValues(alpha: 0.08),
                                     label: 'Active Tasks',
                                     value: '$tasksCount left',
                                   ),
@@ -775,51 +474,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
         ),
 
-        // --- Full-screen blur overlay (covers AppBar + body + bottom nav) ---
-        IgnorePointer(
-          ignoring: !_isMenuOpen,
-          child: AnimatedOpacity(
-            opacity: _isMenuOpen ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 200),
-            child: GestureDetector(
-              onTap: () => setState(() => _isMenuOpen = false),
-              behavior: HitTestBehavior.opaque,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: _isMenuOpen ? 6.0 : 0.001,
-                  sigmaY: _isMenuOpen ? 6.0 : 0.001,
-                ),
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.22),
-                ),
-              ),
-            ),
-          ),
-        ),
-
-        // --- Menu option chips ---
-        if (_isMenuOpen)
-          Positioned(
-            right: 20,
-            bottom: fabBottom + 64,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOutBack,
-              builder: (context, value, child) {
-                return Transform.translate(
-                  offset: Offset(0, 20 * (1.0 - value)),
-                  child: Opacity(
-                    opacity: value.clamp(0.0, 1.0),
-                    child: child,
-                  ),
-                );
-              },
-              child: _buildMenuOptions(context),
-            ),
-          ),
-
-        // --- FAB (above blur, correct bottom offset) ---
+        // --- FAB (correct bottom offset) ---
         Positioned(
           right: 16,
           bottom: fabBottom,

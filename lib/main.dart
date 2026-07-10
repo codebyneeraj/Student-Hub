@@ -7,7 +7,6 @@ import 'core/services/supabase_config.dart';
 import 'core/services/supabase_service.dart';
 import 'app_shell.dart';
 import 'features/auth/login_screen.dart';
-import 'features/auth/academic_onboarding_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_provider.dart';
 
@@ -19,7 +18,7 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  GoogleFonts.config.allowRuntimeFetching = false;
+  GoogleFonts.config.allowRuntimeFetching = true;
   themeProvider = await ThemeProvider.init();
 
   // Initialize Supabase
@@ -49,7 +48,7 @@ class StudentHubApp extends StatelessWidget {
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
             statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-            systemNavigationBarColor: isDark ? const Color(0xFF131218) : const Color(0xFFFBF8FF),
+            systemNavigationBarColor: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFFFFFFF),
             systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
           ),
           child: MaterialApp(
@@ -90,25 +89,7 @@ class AuthGatekeeper extends StatelessWidget {
           return const LoginScreen();
         }
 
-        return FutureBuilder<Map<String, dynamic>?>(
-          future: SupabaseService.instance.getProfile(session.user.id),
-          builder: (context, profileSnapshot) {
-            if (profileSnapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                body: Center(
-                  child: CircularProgressIndicator(),
-                ),
-              );
-            }
-
-            final profile = profileSnapshot.data;
-            if (profile == null || profile['roll_number'] == null) {
-              return AcademicOnboardingScreen(userId: session.user.id);
-            }
-
-            return const AppShell();
-          },
-        );
+        return const AppShell();
       },
     );
   }
