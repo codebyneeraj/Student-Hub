@@ -79,6 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         appBar: AppBar(
           backgroundColor: colors.surface,
           elevation: 0,
+          scrolledUnderElevation: 0,
           leading: IconButton(
             icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
             onPressed: () => Navigator.pop(context),
@@ -104,39 +105,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: colors.surface,
-      appBar: AppBar(
-        titleSpacing: 0,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        backgroundColor: colors.surface,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'StudentHub',
-          style: AppTextStyles.headlineLgMobile(color: colors.primary),
-        ),
-        centerTitle: true,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Icon(
-              Icons.account_circle_outlined,
-              color: colors.primary,
-              size: 26,
-            ),
-          ),
-        ],
-      ),
       body: RefreshIndicator(
         onRefresh: _loadProfile,
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+          slivers: [
+            SliverAppBar(
+              titleSpacing: 0,
+              backgroundColor: colors.surface,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              floating: true,
+              snap: true,
+              expandedHeight: 60,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
+                onPressed: () => Navigator.pop(context),
+              ),
+              title: Text(
+                'StudentHub',
+                style: AppTextStyles.headlineLgMobile(color: colors.primary),
+              ),
+              centerTitle: true,
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Icon(Icons.account_circle_outlined, color: colors.primary, size: 26),
+                ),
+              ],
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
               // Profile Card
               _ProfileCard(
                 name: name,
@@ -226,8 +228,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                 ),
               ),
-            ],
-          ),
+                ]),
+              ),
+            ),
+          ],
         ),
       ),
     );

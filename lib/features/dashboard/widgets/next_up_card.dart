@@ -96,29 +96,6 @@ class _NextUpCardState extends State<NextUpCard>
                           color: c.onPrimaryContainer,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.schedule_rounded,
-                            color: c.onPrimaryContainer.withValues(alpha: 0.9),
-                            size: 16,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              '10:00 AM – 12:00 PM  •  Room 214',
-                              style: AppTextStyles.bodyMd(
-                                color:
-                                    c.onPrimaryContainer.withValues(alpha: 0.9),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.fade,
-                              softWrap: false,
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -143,7 +120,30 @@ class _NextUpCardState extends State<NextUpCard>
                 ),
               ],
             ),
-
+            const SizedBox(height: 12),
+            // Time & Room Row
+            Row(
+              children: [
+                Icon(
+                  Icons.schedule_rounded,
+                  color: c.onPrimaryContainer.withValues(alpha: 0.9),
+                  size: 16,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    '10:00 AM – 12:00 PM  •  Room 214',
+                    style: AppTextStyles.bodyMd(
+                      color:
+                          c.onPrimaryContainer.withValues(alpha: 0.9),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    softWrap: false,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

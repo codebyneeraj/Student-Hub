@@ -242,6 +242,21 @@ class SupabaseService {
       if (newSemesters.isNotEmpty) {
         await client.from('semesters').insert(newSemesters);
       }
+
+      // Always reconcile is_current for ALL rows to match profiles.current_semester.
+      // This ensures the flag stays in sync even when the profile is updated externally
+      // (e.g. via Supabase Dashboard, admin tool, or a future "edit profile" feature).
+      await client
+          .from('semesters')
+          .update({'is_current': false})
+          .eq('user_id', userId)
+          .neq('number', currentSemester);
+
+      await client
+          .from('semesters')
+          .update({'is_current': true})
+          .eq('user_id', userId)
+          .eq('number', currentSemester);
     } catch (e) {
       if (kDebugMode) print('Error bootstrapping semesters: $e');
     }

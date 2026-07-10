@@ -10,32 +10,37 @@ class HelpSupportScreen extends StatelessWidget {
     final colors = context.colors;
     return Scaffold(
       backgroundColor: colors.surface,
-      appBar: AppBar(
-        titleSpacing: 0,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        backgroundColor: colors.surface,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'StudentHub',
-          style: AppTextStyles.headlineLgMobile(color: colors.primary),
-        ),
-        centerTitle: true,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Icon(Icons.help_outline_rounded, color: colors.primary, size: 24),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            titleSpacing: 0,
+            backgroundColor: colors.surface,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            floating: true,
+            snap: true,
+            expandedHeight: 60,
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+              'StudentHub',
+              style: AppTextStyles.headlineLgMobile(color: colors.primary),
+            ),
+            centerTitle: true,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Icon(Icons.help_outline_rounded, color: colors.primary, size: 24),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
             // Headline
             Text(
               'How can we help?',
@@ -181,8 +186,10 @@ class HelpSupportScreen extends StatelessWidget {
                 ],
               ),
             ),
-          ],
-        ),
+              ]),
+            ),
+          ),
+        ],
       ),
     );
   }

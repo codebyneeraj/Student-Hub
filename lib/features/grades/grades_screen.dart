@@ -22,6 +22,7 @@ class _GradesScreenState extends State<GradesScreen> {
 
   bool _isLoadingSemesters = true;
   bool _isLoadingSubjects = false;
+  int _currentSemesterNum = 1; // Authoritative value from profiles.current_semester
 
   @override
   void initState() {
@@ -41,6 +42,10 @@ class _GradesScreenState extends State<GradesScreen> {
     }
 
     try {
+      // Fetch authoritative current semester from profile (single source of truth)
+      final profile = await SupabaseService.instance.getProfile(user.id);
+      _currentSemesterNum = profile?['current_semester'] as int? ?? 1;
+
       final dbSemesters = await SupabaseService.instance.getSemesters(user.id);
       
       // Sort chronologically ascending (Semester 1 to Semester 8)
@@ -134,11 +139,8 @@ class _GradesScreenState extends State<GradesScreen> {
       });
 
       // Bounded Sync: Strictly forbid triggering scraper script automatically for current & future semesters (grades not published yet)
-      final currentSemRow = _semesters.firstWhere(
-        (s) => s['is_current'] == true,
-        orElse: () => semester,
-      );
-      final int currentSemesterNum = currentSemRow['number'] as int? ?? 1;
+      // Uses _currentSemesterNum (from profiles table) as the single source of truth
+      final int currentSemesterNum = _currentSemesterNum;
       final int selectedSemesterNum = semester['number'] as int? ?? 1;
 
       if (hasNoGrades && autoSyncIfEmpty && selectedSemesterNum < currentSemesterNum) {
@@ -160,7 +162,7 @@ class _GradesScreenState extends State<GradesScreen> {
     }
   }
 
-  // Decoupled Refresh: Pull-to-refresh ONLY queries the local database records
+  // Refresh: Reloads semesters, re-fetches profile for semester changes, and allows auto-sync for completed semesters
   Future<void> _handleRefresh() async {
     final user = SupabaseService.instance.currentUser;
     if (user == null || _selectedSemester == null) return;
@@ -169,6 +171,10 @@ class _GradesScreenState extends State<GradesScreen> {
     final themeColors = context.colors;
 
     try {
+      // Re-fetch authoritative current semester from profile to detect changes
+      final profile = await SupabaseService.instance.getProfile(user.id);
+      _currentSemesterNum = profile?['current_semester'] as int? ?? _currentSemesterNum;
+
       final dbSemesters = await SupabaseService.instance.getSemesters(user.id);
       dbSemesters.sort((a, b) => (a['number'] as num).compareTo(b['number'] as num));
 
@@ -181,8 +187,8 @@ class _GradesScreenState extends State<GradesScreen> {
       }
 
       if (mounted) {
-        // Pass autoSyncIfEmpty: false during pull-to-refresh to strictly prevent triggering scraper script on refresh gesture
-        await _loadSubjectsData(updatedSem ?? _selectedSemester!, autoSyncIfEmpty: false);
+        // Allow auto-sync on refresh so completed semesters with missing grades get scraped
+        await _loadSubjectsData(updatedSem ?? _selectedSemester!, autoSyncIfEmpty: true);
       }
 
       if (mounted) {
@@ -222,12 +228,8 @@ class _GradesScreenState extends State<GradesScreen> {
       final activeSemesterNum = _selectedSemester!['number'] as int?;
 
       if (rollNumber != null && activeSemesterNum != null) {
-        // Find student's actual current semester
-        final currentSemRow = _semesters.firstWhere(
-          (s) => s['is_current'] == true,
-          orElse: () => _selectedSemester!,
-        );
-        final int currentSemesterNum = currentSemRow['number'] as int? ?? 1;
+        // Use _currentSemesterNum (from profiles table) as the single source of truth
+        final int currentSemesterNum = _currentSemesterNum;
 
         // Manual Sync Bounding Guard: strictly forbid scraping current & future semesters (results not published yet)
         if (activeSemesterNum >= currentSemesterNum) {
@@ -517,18 +519,39 @@ class _GradesScreenState extends State<GradesScreen> {
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: const StudentHubAppBar(title: 'StudentHub'),
       body: RefreshIndicator(
         onRefresh: _handleRefresh,
         color: c.primary,
         backgroundColor: c.surfaceContainerLowest,
         strokeWidth: 2.5,
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          slivers: [
+            SliverAppBar(
+              titleSpacing: 20,
+              backgroundColor: c.surface,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              automaticallyImplyLeading: false,
+              floating: true,
+              snap: true,
+              expandedHeight: 60,
+              title: Text(
+                'StudentHub',
+                style: AppTextStyles.headlineLgMobile(color: c.primary),
+              ),
+              actions: const [
+                Padding(
+                  padding: EdgeInsets.only(right: 20),
+                  child: AppBarMenuButton(),
+                ),
+              ],
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
               // GPA Ring Card
               GpaRingCard(
                 key: ValueKey(_selectedSemester?['id']),
@@ -563,8 +586,8 @@ class _GradesScreenState extends State<GradesScreen> {
                         _selectedSemester = sem;
                         _isLoadingSubjects = true;
                       });
-                      // Disable auto-sync scraper trigger during manual semester dropdown switches
-                      _loadSubjectsData(sem, autoSyncIfEmpty: false);
+                      // Allow auto-sync so completed semesters with missing grades get scraped on switch
+                      _loadSubjectsData(sem, autoSyncIfEmpty: true);
                     },
                     itemBuilder: (BuildContext context) {
                       return _semesters.map((Map<String, dynamic> sem) {
@@ -706,11 +729,13 @@ class _GradesScreenState extends State<GradesScreen> {
                                 );
                               }),
                       ),
-              ),
-            ],
-          ),
-        ),
-      ),
+              ),  // closes AnimatedSwitcher
+                ]),  // closes SliverChildListDelegate
+              ),  // closes SliverList
+            ),  // closes SliverPadding
+          ],  // closes slivers
+        ),  // closes CustomScrollView
+      ),  // closes RefreshIndicator
     );
   }
 }

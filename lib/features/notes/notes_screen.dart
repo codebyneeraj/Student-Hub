@@ -140,7 +140,6 @@ class _NotesScreenState extends State<NotesScreen> {
     if (_isLoadingFolders) {
       return Scaffold(
         backgroundColor: c.surface,
-        appBar: const StudentHubAppBar(title: 'StudentHub'),
         body: const Center(
           child: CircularProgressIndicator(),
         ),
@@ -149,7 +148,6 @@ class _NotesScreenState extends State<NotesScreen> {
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: const StudentHubAppBar(title: 'StudentHub'),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
         transitionBuilder: (child, anim) {
@@ -193,6 +191,27 @@ class _NotesScreenState extends State<NotesScreen> {
     return CustomScrollView(
       key: const ValueKey('folders_view'),
       slivers: [
+        SliverAppBar(
+          titleSpacing: 20,
+          backgroundColor: c.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          automaticallyImplyLeading: false,
+          floating: true,
+          snap: true,
+          expandedHeight: 60,
+          title: Text(
+            'StudentHub',
+            style: AppTextStyles.headlineLgMobile(color: c.primary),
+          ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 20),
+              child: AppBarMenuButton(),
+            ),
+          ],
+        ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
           sliver: SliverToBoxAdapter(
@@ -258,6 +277,27 @@ class _NotesScreenState extends State<NotesScreen> {
     return CustomScrollView(
       key: ValueKey('notes_view_${folder['name']}'),
       slivers: [
+        SliverAppBar(
+          titleSpacing: 20,
+          backgroundColor: c.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          automaticallyImplyLeading: false,
+          floating: true,
+          snap: true,
+          expandedHeight: 60,
+          title: Text(
+            'StudentHub',
+            style: AppTextStyles.headlineLgMobile(color: c.primary),
+          ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 20),
+              child: AppBarMenuButton(),
+            ),
+          ],
+        ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
           sliver: SliverToBoxAdapter(

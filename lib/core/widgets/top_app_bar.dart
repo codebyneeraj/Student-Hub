@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/app_text_styles.dart';
@@ -35,22 +36,23 @@ class StudentHubAppBar extends StatelessWidget implements PreferredSizeWidget {
           color: c.primary,
         ),
       ),
-      actions: [
+      actions: const [
         Padding(
-          padding: const EdgeInsets.only(right: 20),
-          child: _MenuButton(),
+          padding: EdgeInsets.only(right: 20),
+          child: AppBarMenuButton(),
         ),
       ],
     );
   }
 }
 
-class _MenuButton extends StatefulWidget {
+class AppBarMenuButton extends StatefulWidget {
+  const AppBarMenuButton({super.key});
   @override
-  State<_MenuButton> createState() => _MenuButtonState();
+  State<AppBarMenuButton> createState() => _AppBarMenuButtonState();
 }
 
-class _MenuButtonState extends State<_MenuButton> {
+class _AppBarMenuButtonState extends State<AppBarMenuButton> {
   bool _pressed = false;
 
   void _showDropdown(BuildContext context) {
@@ -59,37 +61,66 @@ class _MenuButtonState extends State<_MenuButton> {
       barrierDismissible: true,
       barrierLabel: 'Dismiss Dropdown',
       barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 140),
+      transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, anim1, anim2) {
-        return Stack(
-          children: [
-            Positioned(
-              top: 70, // Positioned right below the 60px app bar
-              right: 20, // Aligned with the app bar trailing padding
-              child: Material(
-                color: Colors.transparent,
-                child: _DropdownMenuContent(
-                  isDark: themeProvider.themeMode == ThemeMode.dark,
-                  onDarkChanged: (val) {
-                    themeProvider.setThemeMode(
-                      val ? ThemeMode.dark : ThemeMode.light,
-                    );
-                  },
+        // Only the menu card — blur is handled in transitionBuilder
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).pop(),
+          child: Stack(
+            children: [
+              Positioned(
+                top: 70,
+                right: 20,
+                child: GestureDetector(
+                  onTap: () {}, // Prevent dismissal when tapping inside the card
+                  child: Material(
+                    color: Colors.transparent,
+                    child: _DropdownMenuContent(
+                      isDark: themeProvider.themeMode == ThemeMode.dark,
+                      onDarkChanged: (val) {
+                        themeProvider.setThemeMode(
+                          val ? ThemeMode.dark : ThemeMode.light,
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
       transitionBuilder: (context, anim1, anim2, child) {
         final curve = CurvedAnimation(parent: anim1, curve: Curves.easeOutCubic);
-        return ScaleTransition(
-          scale: Tween<double>(begin: 0.92, end: 1.0).animate(curve),
-          alignment: const Alignment(0.85, -0.9), // Zoom from/to the menu icon
-          child: FadeTransition(
-            opacity: curve,
-            child: child,
-          ),
+        return Stack(
+          children: [
+            // Full-screen blur that animates with anim1 (sigma 0 → 6)
+            AnimatedBuilder(
+              animation: anim1,
+              builder: (context, _) {
+                final t = anim1.value;
+                return BackdropFilter(
+                  filter: ImageFilter.blur(
+                    sigmaX: 6.0 * t,
+                    sigmaY: 6.0 * t,
+                  ),
+                  child: Container(
+                    color: Colors.black.withValues(alpha: 0.22 * t),
+                  ),
+                );
+              },
+            ),
+            // Menu card: scale from top-right + fade
+            ScaleTransition(
+              scale: Tween<double>(begin: 0.92, end: 1.0).animate(curve),
+              alignment: const Alignment(0.85, -0.9),
+              child: FadeTransition(
+                opacity: curve,
+                child: child,
+              ),
+            ),
+          ],
         );
       },
     );

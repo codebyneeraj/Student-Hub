@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/top_app_bar.dart';
+import '../../theme/app_text_styles.dart';
 import '../../theme/theme_extensions.dart';
 import 'widgets/date_strip.dart';
 import 'widgets/tab_switcher.dart';
@@ -76,27 +77,49 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: const StudentHubAppBar(title: 'StudentHub'),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Date strip
-          const DateStrip(),
-          const SizedBox(height: 4),
-          // Tab switcher
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: TabSwitcher(
-              tabs: const ['Daily Classes', 'Exam Dates'],
-              onTabChanged: (i) => setState(() => _activeTab = i),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            titleSpacing: 20,
+            backgroundColor: c.surface,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            floating: true,
+            snap: true,
+            expandedHeight: 60,
+            title: Text(
+              'StudentHub',
+              style: AppTextStyles.headlineLgMobile(color: c.primary),
+            ),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 20),
+                child: AppBarMenuButton(),
+              ),
+            ],
+          ),
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const DateStrip(),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: TabSwitcher(
+                    tabs: const ['Daily Classes', 'Exam Dates'],
+                    onTabChanged: (i) => setState(() => _activeTab = i),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
           ),
-          const SizedBox(height: 20),
-          // Timeline
-          Expanded(
+          SliverFillRemaining(
             child: Stack(
               children: [
-                // Vertical guide line
                 Positioned(
                   left: 20 + 46,
                   top: 0,
